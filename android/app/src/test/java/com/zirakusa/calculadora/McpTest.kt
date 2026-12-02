@@ -79,6 +79,28 @@ class McpTest {
         assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12).put("phase", "dos")))
         assertEquals("TOO_BIG", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 99999).put("gauge_awg", 12)))
         assertEquals("UNKNOWN_GAUGE", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 13)))
+        // Optional power factor: off (1) unless given.
+        assertEquals("1", r.getString("power_factor"))
+        val pf = ok(reader, "calc_voltage_drop", JSONObject().put("power_w", 1500).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12).put("power_factor", "0.85"))
+        assertEquals("14.71", pf.getString("current_a")); assertEquals("4.65", pf.getString("drop_percent")); assertEquals("0.85", pf.getString("power_factor"))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 1500).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12).put("power_factor", 1.5)))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 1500).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12).put("power_factor", "alto")))
+    }
+
+    @Test fun ledResistorTool() {
+        assertTrue(rpc(reader, "tools/list").getJSONArray("tools").toString().contains("calc_led_resistor"))
+        val red = ok(reader, "calc_led_resistor", JSONObject().put("supply_v", 5).put("led_color", "red"))
+        assertEquals("160", red.getString("exact_ohms")); assertEquals("160 Ω", red.getString("standard"))
+        assertEquals("20", red.getString("current_ma")); assertEquals("1/4", red.getString("rating_w")); assertEquals("1.8", red.getString("led_v"))
+        val white = ok(reader, "calc_led_resistor", JSONObject().put("supply_v", "12").put("led_v", 3.2).put("current_ma", 20))
+        assertEquals("430", white.getString("standard_ohms")); assertEquals("1/2", white.getString("rating_w"))
+        // Bad arguments: no LED voltage, a word, an LED above the supply, too much current.
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_led_resistor", JSONObject().put("supply_v", 5)))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_led_resistor", JSONObject().put("supply_v", "cinco").put("led_color", "red")))
+        assertEquals("LED_ABOVE_SUPPLY", code(reader, "calc_led_resistor", JSONObject().put("supply_v", 3).put("led_color", "white")))
+        assertEquals("TOO_BIG", code(reader, "calc_led_resistor", JSONObject().put("supply_v", 5).put("led_color", "red").put("current_ma", 9999)))
+        // Not found: a colour without a preset.
+        assertEquals("UNKNOWN_COLOR", code(reader, "calc_led_resistor", JSONObject().put("supply_v", 5).put("led_color", "ultravioleta")))
     }
 
     @Test fun operationsAreExactAndGoThroughTheEngine() {

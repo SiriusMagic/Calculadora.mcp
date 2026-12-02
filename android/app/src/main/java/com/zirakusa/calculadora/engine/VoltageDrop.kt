@@ -31,14 +31,20 @@ enum class DropLevel(val key: String) {
     }
 }
 
-/** What the calculation gives. [suggested]: the thinnest gauge that keeps the drop at 3 % or less (null if none does). */
+/**
+ * What the calculation gives. [suggested]: the thinnest gauge that keeps the drop at 3 % or less (null if none does).
+ * [better]: the cable to recommend, only when the chosen one is above 3 % and a thicker one fixes it.
+ */
 data class DropResult(val current: Double, val drop: Double, val atLoad: Double, val percent: Double, val level: DropLevel,
-    val gauge: Gauge, val phase: Phase, val suggested: Gauge?)
+    val gauge: Gauge, val phase: Phase, val suggested: Gauge?, val powerFactor: Double = 1.0, val suggestedPercent: Double? = null) {
+    val better: Gauge? get() = suggested?.takeIf { level != DropLevel.SAFE && it.ordinal > gauge.ordinal }
+}
 
 /**
- * Electricidad › Caída de tensión. Pure: no Android, no eval. Power factor 1 (resistive load); the distance is one way
- * (the phase factor counts the way back). I = P / V (single) or P / (√3 · V) (three);
- * ΔV = factor · L · I · R / 1000; voltage at the load = V − ΔV; ΔV % = ΔV / V · 100.
+ * Electricidad › Caída de tensión. Pure: no Android, no eval. The distance is one way (the phase factor counts the way
+ * back). I = P / (V · fp) (single) or P / (√3 · V · fp) (three), fp = power factor (1 = resistive load, the default);
+ * ΔV = factor · L · I · R / 1000 (the cable's reactance is left out: a lower fp only raises the current, which is the
+ * conservative side); voltage at the load = V − ΔV; ΔV % = ΔV / V · 100.
  */
 object VoltageDrop {
     const val MAX_POWER = 1_000_000.0
@@ -46,15 +52,21 @@ object VoltageDrop {
     const val MAX_DISTANCE = 10_000.0
     /** The quick chips; any other voltage can be typed. */
     val VOLTAGES = listOf(110, 120, 220, 12, 24)
+    /** The power factor accepted: from 0,1 to 1. */
+    const val MIN_POWER_FACTOR = 0.1
 
-    fun calculate(power: Double, voltage: Double, distance: Double, gauge: Gauge, phase: Phase = Phase.SINGLE): DropResult {
+    fun calculate(power: Double, voltage: Double, distance: Double, gauge: Gauge, phase: Phase = Phase.SINGLE,
+        powerFactor: Double = 1.0): DropResult {
         check(power, MAX_POWER, "power"); check(voltage, MAX_VOLTAGE, "voltage"); check(distance, MAX_DISTANCE, "distance")
-        val current = power / (if (phase == Phase.THREE) sqrt(3.0) * voltage else voltage)
+        if (!powerFactor.isFinite() || powerFactor < MIN_POWER_FACTOR || powerFactor > 1.0)
+            throw CalcError("INVALID_ARGUMENT", "power_factor must be between 0.1 and 1.")
+        val current = power / ((if (phase == Phase.THREE) sqrt(3.0) * voltage else voltage) * powerFactor)
         fun drop(g: Gauge) = phase.factor * distance * current * g.ohmsPerKm / 1000
         val drop = drop(gauge).coerceAtMost(voltage)
         val percent = drop / voltage * 100
         val suggested = Gauge.entries.firstOrNull { drop(it) / voltage * 100 <= 3.0 }
-        return DropResult(current, drop, voltage - drop, percent, DropLevel.of(percent), gauge, phase, suggested)
+        return DropResult(current, drop, voltage - drop, percent, DropLevel.of(percent), gauge, phase, suggested, powerFactor,
+            suggested?.let { drop(it) / voltage * 100 })
     }
 
     /** A number typed by a person ("1.500", "1500", "2,5"): null when it is not one. */

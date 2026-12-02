@@ -5,6 +5,8 @@ import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.Calculator
 import com.zirakusa.calculadora.engine.Category
 import com.zirakusa.calculadora.engine.Gauge
+import com.zirakusa.calculadora.engine.LedColor
+import com.zirakusa.calculadora.engine.LedResistor
 import com.zirakusa.calculadora.engine.Phase
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.engine.Units
@@ -64,14 +66,23 @@ object CalcTools {
             schema("value" to num("Value"), "category" to str("e.g. LENGTH"), "from" to str("Unit symbol, e.g. km"), "to" to str("Unit symbol, e.g. mi"),
                 required = listOf("value", "category", "from", "to"))),
         Tool("calc_units", "The unit categories and the symbols of each.", false, schema()),
-        Tool("calc_voltage_drop", "Profesiones › Electricidad: voltage drop on a copper cable (NEC table 8, 75 °C, power factor 1). " +
+        Tool("calc_voltage_drop", "Profesiones › Electricidad: voltage drop on a copper cable (NEC table 8, 75 °C, power factor 1 unless given). " +
             "Returns current (A), drop (V), voltage at the load, drop % and level: safe ≤3 %, medium ≤5 %, caution ≤8 %, critical >8 %; " +
             "plus the thinnest gauge that keeps it ≤3 %.", false,
             schema("power_w" to num("Load power in watts"), "voltage_v" to num("Supply voltage, e.g. 120, 220, 12"),
                 "distance_m" to num("One-way cable length in metres"),
                 "gauge_awg" to JSONObject().put("type", "integer").put("enum", JSONArray(Gauge.entries.map { it.awg })).put("description", "Copper AWG gauge, 14 to 2"),
                 "phase" to JSONObject().put("type", "string").put("enum", JSONArray(Phase.entries.map { it.key })).put("description", "single (default, also DC) or three"),
+                "power_factor" to num("Optional power factor, 0.1 to 1 (default 1, e.g. 0.85 for motors)"),
                 required = listOf("power_w", "voltage_v", "distance_m", "gauge_awg"))),
+        Tool("calc_led_resistor", "Profesiones › Electrónica: the series resistor for an LED (Ohm's law, R = (supply − LED) / I). " +
+            "Returns the exact resistance, the nearest standard E24 value, the real current and power with it, and the rating to buy (1/4 W, 1/2 W…).", false,
+            schema("supply_v" to num("Supply voltage, e.g. 3.3, 5, 12, 24"),
+                "led_v" to num("LED forward voltage; optional if led_color is given"),
+                "led_color" to JSONObject().put("type", "string").put("enum", JSONArray(listOf("red", "green", "yellow", "white", "blue")))
+                    .put("description", "Preset: red 1.8 V, green/yellow 2.1 V, white/blue 3.2 V"),
+                "current_ma" to num("LED current in mA (default 20)"),
+                required = listOf("supply_v"))),
         Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history).",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
         Tool("calc_history_clear", "Erase the calculator's history.", true, schema()),
@@ -125,12 +136,25 @@ object CalcTools {
                     ?.let { Gauge.of(it) ?: throw ToolFailure("UNKNOWN_GAUGE", "No copper gauge $it AWG (use 14, 12, 10, 8, 6, 4, 3 or 2).") }
                     ?: throw bad("gauge_awg must be a whole number.")
                 val phase = if (args.has("phase")) Phase.of(args.optString("phase").trim().lowercase()) ?: throw bad("phase is single or three.") else Phase.SINGLE
-                val r = try { VoltageDrop.calculate(n(args, "power_w").toDouble(), n(args, "voltage_v").toDouble(), n(args, "distance_m").toDouble(), gauge, phase) }
+                val pf = if (args.has("power_factor")) n(args, "power_factor").toDouble() else 1.0
+                val r = try { VoltageDrop.calculate(n(args, "power_w").toDouble(), n(args, "voltage_v").toDouble(), n(args, "distance_m").toDouble(), gauge, phase, pf) }
                     catch (e: CalcError) { throw ToolFailure(e.code, e.message ?: e.code) }
                 JSONObject().put("current_a", VoltageDrop.format(r.current, comma = false)).put("drop_v", VoltageDrop.format(r.drop, comma = false))
                     .put("voltage_at_load_v", VoltageDrop.format(r.atLoad, comma = false)).put("drop_percent", VoltageDrop.format(r.percent, comma = false))
                     .put("level", r.level.key).put("gauge", JSONObject().put("awg", gauge.awg).put("mm2", gauge.mm2).put("ohms_per_km", gauge.ohmsPerKm))
-                    .put("phase", phase.key).put("suggested_awg", r.suggested?.awg ?: JSONObject.NULL)
+                    .put("phase", phase.key).put("power_factor", VoltageDrop.format(pf, 2, comma = false))
+                    .put("suggested_awg", r.suggested?.awg ?: JSONObject.NULL)
+            }
+            "calc_led_resistor" -> {
+                val color = if (args.has("led_color")) LedColor.of(args.optString("led_color"))
+                    ?: throw ToolFailure("UNKNOWN_COLOR", "No LED colour preset «${args.optString("led_color").take(20)}» (use red, green, yellow, white or blue).") else null
+                val led = if (args.has("led_v")) n(args, "led_v").toDouble() else color?.volts ?: throw bad("led_v or led_color is required.")
+                val ma = if (args.has("current_ma")) n(args, "current_ma").toDouble() else LedResistor.DEFAULT_MA
+                val r = try { LedResistor.calculate(n(args, "supply_v").toDouble(), led, ma) } catch (e: CalcError) { throw ToolFailure(e.code, e.message ?: e.code) }
+                JSONObject().put("exact_ohms", VoltageDrop.format(r.exact, 2, comma = false)).put("standard_ohms", VoltageDrop.format(r.standard, 2, comma = false))
+                    .put("standard", LedResistor.formatOhms(r.standard, comma = false)).put("current_ma", VoltageDrop.format(r.currentMa, 2, comma = false))
+                    .put("power_w", VoltageDrop.format(r.watts, 3, comma = false)).put("rating_w", r.wattage.key)
+                    .put("led_v", VoltageDrop.format(led, 2, comma = false))
             }
             "calc_type" -> {
                 val text = args.optString("expression").trim().take(Calculator.MAX_LENGTH)

@@ -47,7 +47,8 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: CalcDa
                 .put("instructions", "The user's calculator on their phone. calc_evaluate solves any expression (+ − × ÷ % ^ ! √ sin cos tan ln log π e, " +
                     "exact decimals, degrees); calc_add, calc_subtract, calc_multiply, calc_divide, calc_percent, calc_power and calc_sqrt " +
                     "take plain numbers. calc_history reads past results; calc_convert_currency and calc_convert_units convert; " +
-                    "calc_voltage_drop is the electrician's voltage drop (current, volts lost, % and a traffic light). " +
+                    "calc_voltage_drop is the electrician's voltage drop (current, volts lost, % and a traffic light); " +
+                    "calc_led_resistor is the electronics LED resistor (Ohm's law, nearest standard value, watts). " +
                     "Errors carry a code (structuredContent.error.code). " +
                     if (token.access == Access.READ) "This token is read-only." else "calc_type writes on the calculator's screen.")
                 .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", token.kind.key)

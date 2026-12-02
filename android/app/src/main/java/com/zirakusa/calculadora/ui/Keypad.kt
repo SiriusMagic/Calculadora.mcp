@@ -68,7 +68,7 @@ import androidx.compose.ui.unit.sp
         when (key) {
             Key.BACK -> Icon(Icons.AutoMirrored.Outlined.Backspace, null, tint = Color.White)
             Key.SCIENTIFIC -> Icon(Icons.Outlined.Functions, null, tint = Color.White)
-            else -> Text(key.label, color = Color.White, fontSize = if (key.label.length > 2) size * 0.65f else size)
+            else -> Text(key.label, color = if (key == Key.EQUALS) CalcColors.OnEquals else Color.White, fontSize = if (key.label.length > 2) size * 0.65f else size)
         }
     }
 }
