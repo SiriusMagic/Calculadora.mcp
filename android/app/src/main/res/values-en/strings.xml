@@ -152,18 +152,8 @@
     <string name="settings_search_hint">Search a setting…</string>
     <string name="clear_search">Clear search</string>
     <string name="settings_no_match">No setting matches «%1$s».</string>
-    <string name="settings_section_look">Themes and personalisation</string>
     <string name="settings_section_general">General</string>
-    <string name="settings_section_connections">Connections</string>
-    <string name="settings_theme">Theme</string>
-    <string name="custom_accent">Accent colour</string>
     <string name="custom_font_size">Letter size</string>
-    <string name="custom_reset">Reset appearance</string>
-    <string name="custom_hex">Hex</string>
-    <string name="custom_hue">Hue</string>
-    <string name="custom_saturation">Saturation</string>
-    <string name="custom_brightness">Brightness</string>
-    <string name="custom_color_hint">Tap or drag on the palette, move the sliders or type a colour (#F7931E).</string>
     <string name="theme_black">Black</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_gray">Grey</string>
@@ -185,21 +175,13 @@
     <string name="color_coffee">Coffee</string>
     <string name="color_white">White</string>
     <string name="color_custom">Mine</string>
-    <string name="settings_language">Language</string>
-    <string name="settings_language_hint">The app opens again in the chosen language.</string>
     <string name="settings_history_clear">Clear history</string>
     <string name="settings_history_clear_title">Clear the history?</string>
     <string name="settings_history_clear_text">Every calculation saved on this phone is erased. It cannot be undone.</string>
-    <string name="kw_theme">theme themes dark black background night mode appearance personalisation colours colors</string>
-    <string name="kw_accent">colour color accent orange buttons equals personalisation palette</string>
-    <string name="kw_font">letter letters size text font big small accessibility</string>
-    <string name="kw_icon">icon home launcher logo screen</string>
-    <string name="kw_reset">reset restore default appearance colour color theme</string>
-    <string name="kw_language">language translation spanish english español idioma</string>
     <string name="kw_history">history calculations clear erase memory past results</string>
-    <string name="kw_mcp">mcp ai artificial intelligence token hub arka agent claude chatgpt lucía</string>
     <plurals name="history_count">
         <item quantity="one">%d calculation saved on this phone.</item>
         <item quantity="other">%d calculations saved on this phone.</item>
     </plurals>
+    <string name="privacy_text">Calculadora keeps the history and settings only on this phone. It uses the internet only to update exchange rates (from one fixed address, without sending your calculations) and for MCP mode, if you turn it on in Arka.</string>
 </resources>

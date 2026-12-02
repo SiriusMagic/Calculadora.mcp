@@ -1,3 +1,22 @@
+# Calculadora 0.9.0
+
+- **Ajustes de Stone, compartidos por toda la familia** (módulo `familia`, el mismo código en todas las apps): Ajustes
+  ahora tiene, además del Historial, **Personalización** (Temas y personalización, **Pantalla inmersiva**, Idioma),
+  **Sistema** (Modo MCP) y **Ayuda y acerca de Calculadora** (**Opiniones y sugerencias**, **Sobre Calculadora**). El
+  buscador encuentra todos.
+- **Temas y personalización** abre su propia página, como en Stone: vista previa en vivo, los temas como mini
+  calculadoras, el color de acento con la paleta y el mezclador «Mío» (ahora del módulo común), tamaño de letra, icono
+  de la app y «Restablecer personalización».
+- **Nueva: Pantalla inmersiva**: oculta las barras del sistema en toda la app (apagada de fábrica). Android las muestra
+  un instante al deslizar desde el borde.
+- **Nueva: Opiniones y sugerencias** (de Stone): reportar error (con categoría), sugerir función o enviar opinión, hasta
+  4 capturas y, si quieres, versión, Android y pantalla. Nada se envía solo: eliges la app para compartirlo.
+- **Nuevo: Agitar para reportar** (encendido de fábrica, se apaga en Opiniones y sugerencias): una sacudida deliberada
+  abre «Reportar error» con la captura de lo que estabas viendo ya adjunta (queda en la memoria temporal de la app).
+- **Nueva: Sobre Calculadora**: icono, versión, Calificarnos (GitHub), Política de privacidad, Términos de servicio y
+  Licencias de código abierto.
+- El idioma elegido se conserva (pasa a los ajustes compartidos de la familia).
+
 # Calculadora 0.8.0
 
 - **Caída de tensión: cable ideal con «Aplicar»**. Si el calibre elegido da Medio, Precaución o Riesgo crítico (más de

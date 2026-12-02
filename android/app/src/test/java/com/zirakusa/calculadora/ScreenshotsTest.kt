@@ -30,6 +30,14 @@ import com.zirakusa.calculadora.ui.pro.ProTool
 import com.zirakusa.calculadora.ui.pro.ProfessionsScreen
 import com.zirakusa.calculadora.ui.Accent
 import com.zirakusa.calculadora.ui.CalcLook
+import com.zirakusa.calculadora.ui.CalcColors
+import com.zirakusa.calculadora.data.AppLanguages
+import com.zirakusa.familia.Familia
+import com.zirakusa.familia.FamiliaApp
+import com.zirakusa.familia.FamiliaColors
+import com.zirakusa.familia.FamiliaHost
+import com.zirakusa.familia.FamiliaSettings
+import com.zirakusa.familia.MemoryValues
 import com.zirakusa.calculadora.ui.SettingsScreen
 import com.zirakusa.calculadora.ui.ThemeSpec
 import com.zirakusa.calculadora.engine.Gauge
@@ -133,16 +141,20 @@ class ScreenshotsTest {
 
     @Test fun settingsSearchAndLook() {
         CalcLook.load(org.robolectric.RuntimeEnvironment.getApplication())
+        Familia.use(FamiliaSettings(MemoryValues()))
         var cleared = 0
-        compose.setContent { CalcTheme { SettingsScreen("es", {}, 3, { cleared++ }, {}) {} } }
-        listOf("Buscar un ajuste…", "Tema", "Color de acento", "Tamaño de letra", "Idioma").forEach { compose.onNodeWithText(it).assertExists() }
+        val app = FamiliaApp("Calculadora", "0.9.0", "SiriusMagic/calculadora.mcp", "", AppLanguages.codes, letterSize = false)
+        compose.setContent { CalcTheme { FamiliaHost(app, FamiliaColors(CalcColors.Background, CalcColors.Chip, CalcColors.Key, CalcColors.Text,
+            CalcColors.Muted, CalcColors.Accent, CalcColors.OnAccent)) { SettingsScreen(3, { cleared++ }, {}) {} } } }
+        // Stone's settings, shared by the family, plus the calculator's history.
+        listOf("Buscar un ajuste…", "Historial", "Temas y personalización", "Pantalla inmersiva", "Idioma", "Modo MCP",
+            "Opiniones y sugerencias", "Sobre Calculadora").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
         onView(isRoot()).captureRoboImage("build/screenshots/calc-settings.png")
         // The search filters as you type, without minding accents.
         compose.onNodeWithText("Buscar un ajuste…").performTextInput("idióma")
-        compose.onNodeWithText("Español").assertExists(); compose.onNodeWithText("Deutsch").assertExists()
-        compose.onNodeWithText("Color de acento").assertDoesNotExist()
+        compose.onNodeWithText("Idioma").assertExists()
+        compose.onNodeWithText("Temas y personalización").assertDoesNotExist()
         compose.onNodeWithContentDescription("Limpiar búsqueda").performClick()
-        compose.onNodeWithText("Color de acento").assertExists()
         compose.onNodeWithText("Buscar un ajuste…").performTextInput("historial")
         compose.onNodeWithText("3 cálculos guardados en este teléfono.").assertExists()
         compose.onNodeWithText("Borrar historial").performClick()
@@ -151,17 +163,23 @@ class ScreenshotsTest {
         compose.onNodeWithText("Buscar un ajuste…").performTextInput("xyz")
         compose.onNodeWithText("Ningún ajuste coincide con «xyz».").assertExists()
         compose.onNodeWithContentDescription("Limpiar búsqueda").performClick()
-        // A theme and an accent change the look at once; «Restablecer» brings back black and orange.
+        // Temas y personalización: a theme and an accent change the look at once; «Restablecer» brings back black and orange.
+        compose.onNodeWithText("Temas y personalización").performClick()
         compose.onNodeWithText("Medianoche").performScrollTo().performClick()
         assertEquals(ThemeSpec.MIDNIGHT, CalcLook.theme)
-        compose.onNodeWithContentDescription("Azul").performClick()
+        compose.onNodeWithContentDescription("Azul").performScrollTo().performClick()
         assertEquals(Accent.BLUE, CalcLook.accent)
         compose.waitForIdle()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-settings-look.png")
         compose.onNodeWithContentDescription("Mío").performClick()
         compose.onNodeWithText("Hex").assertExists()
-        compose.onNodeWithText("Restablecer apariencia").performScrollTo().performClick()
+        compose.onNodeWithText("Restablecer personalización").performScrollTo().performClick()
         assertEquals(ThemeSpec.BLACK, CalcLook.theme); assertEquals(Accent.ORANGE, CalcLook.accent)
+        // Back to Ajustes, then «Sobre Calculadora».
+        compose.onNodeWithContentDescription("Atrás").performScrollTo().performClick()
+        compose.onNodeWithText("Sobre Calculadora").performScrollTo().performClick()
+        compose.onNodeWithText("Versión 0.9.0").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-settings-about.png")
     }
 
     @Test fun voltageDrop() {

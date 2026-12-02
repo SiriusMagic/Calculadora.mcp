@@ -152,18 +152,8 @@
     <string name="settings_search_hint">Rechercher un réglage…</string>
     <string name="clear_search">Effacer la recherche</string>
     <string name="settings_no_match">Aucun réglage ne correspond à « %1$s ».</string>
-    <string name="settings_section_look">Thèmes et personnalisation</string>
     <string name="settings_section_general">Général</string>
-    <string name="settings_section_connections">Connexions</string>
-    <string name="settings_theme">Thème</string>
-    <string name="custom_accent">Couleur d\'accent</string>
     <string name="custom_font_size">Taille du texte</string>
-    <string name="custom_reset">Rétablir l\'apparence</string>
-    <string name="custom_hex">Hex</string>
-    <string name="custom_hue">Teinte</string>
-    <string name="custom_saturation">Saturation</string>
-    <string name="custom_brightness">Luminosité</string>
-    <string name="custom_color_hint">Touchez ou faites glisser sur la palette, bougez les curseurs ou saisissez une couleur (#F7931E).</string>
     <string name="theme_black">Noir</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_gray">Gris</string>
@@ -185,22 +175,14 @@
     <string name="color_coffee">Café</string>
     <string name="color_white">Blanc</string>
     <string name="color_custom">La mienne</string>
-    <string name="settings_language">Langue</string>
-    <string name="settings_language_hint">L\'appli se rouvre dans la langue choisie.</string>
     <string name="settings_history_clear">Effacer l\'historique</string>
     <string name="settings_history_clear_title">Effacer l\'historique ?</string>
     <string name="settings_history_clear_text">Tous les calculs enregistrés sur ce téléphone sont effacés. Impossible d\'annuler.</string>
-    <string name="kw_theme">thème thèmes sombre noir fond mode nuit apparence personnalisation couleurs</string>
-    <string name="kw_accent">couleur couleurs accent orange boutons égal personnalisation palette</string>
-    <string name="kw_font">texte taille police lettres grand petit accessibilité</string>
-    <string name="kw_icon">icône accueil lanceur logo écran</string>
-    <string name="kw_reset">rétablir réinitialiser défaut apparence couleur thème</string>
-    <string name="kw_language">langue traduction français español english</string>
     <string name="kw_history">historique calculs effacer mémoire précédents résultats</string>
-    <string name="kw_mcp">mcp ia intelligence artificielle jeton hub arka agent claude chatgpt lucía</string>
     <plurals name="history_count">
         <item quantity="one">%d calcul enregistré sur ce téléphone.</item>
         <item quantity="many">%d calculs enregistrés sur ce téléphone.</item>
         <item quantity="other">%d calculs enregistrés sur ce téléphone.</item>
     </plurals>
+    <string name="privacy_text">Calculadora garde l\'historique et les réglages uniquement sur ce téléphone. Elle n\'utilise internet que pour mettre à jour les taux de change (depuis une adresse fixe, sans envoyer tes calculs) et pour le mode MCP, si tu l\'actives dans Arka.</string>
 </resources>
