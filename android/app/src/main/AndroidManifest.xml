@@ -9,6 +9,10 @@
     <!-- «Redireccionar a Hub»: only apps signed with the same key (Gateway Hub) get this permission. -->
     <permission android:name="com.zirakusa.gatewayhub.permission.LINK" android:protectionLevel="signature"
         android:label="@string/hub_link_permission" />
+    <!-- «Ir al Hub» (Modo MCP) opens the Gateway Hub app (Arka), if it is installed. -->
+    <queries>
+        <package android:name="com.zirakusa.gatewayhub" />
+    </queries>
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

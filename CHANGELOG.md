@@ -1,3 +1,26 @@
+# Calculadora 0.7.0
+
+- **Barra de arriba limpia, solo 3 botones**: **☰ Menú** a la izquierda; **Historial** y **ventana flotante (PiP)** a la
+  derecha. Divisas, Unidades y Ajustes pasan al menú lateral.
+- **Menú lateral** (☰): Herramientas (Conversor de divisas y de unidades), **Profesiones**, Modo MCP (con su estado) y
+  Ajustes.
+- **Acceso rápido en Σ**: mantén pulsado el botón Σ del teclado para abrir Divisas, Unidades, Caída de tensión o Ajustes.
+- **Profesiones › Electricidad › Caída de tensión** (la primera de una sección que irá creciendo):
+  - Entradas: potencia (W); voltaje con chips de 110, 120, 220, 12 y 24 V u «Otro», monofásico de fábrica (también
+    trifásico); distancia de ida (m) y calibre de cobre de 14 a 2 AWG con su equivalencia en mm².
+  - Resultado al instante: corriente (A), caída (V), voltaje en la carga y ΔV %, con **semáforo de 4 niveles**: Valor seguro
+    (≤ 3 %, verde), Medio (3–5 %, amarillo), Precaución (5–8 %, naranja) y Riesgo crítico (> 8 %, rojo).
+  - Si no es seguro, sugiere el calibre más delgado que deja la caída en 3 % o menos.
+  - Cobre a 75 °C (NEC, tabla 8), factor de potencia 1.
+- **Vuelve el Modo MCP** (Menú › Modo MCP), como en Stone 1.7.36: **Activar MCP**, **Permitir MCP local** (Lucía usa las
+  herramientas en el teléfono, sin internet), **Redireccionar a Hub** con «Ir al Hub», y **Crear token** (LLM o Hub, uso,
+  solo lectura o lectura y escritura, validez) con la lista para copiar, pausar y revocar.
+  - **Sigue funcionando con Arka**: su «Activar MCP» enciende o apaga «Redireccionar a Hub»; el enlace del hub no cambia.
+  - Lucía ahora necesita **Permitir MCP local** (o la redirección) encendido, igual que en Stone.
+- **Nueva herramienta MCP `calc_voltage_drop`** (solo lectura): la IA calcula la caída de tensión con las mismas reglas.
+- 39 pruebas (motor de caída de tensión, herramienta MCP, interruptores, tokens, menú y capturas).
+- APK: 1,53 MB → 1,79 MB (vuelve la pantalla MCP y llegan el menú y Profesiones).
+
 # Calculadora 0.6.0
 
 - **El Modo MCP lo controla Arka**: se quita la pantalla «Modo MCP» (Activar MCP, Redireccionar a Hub, Crear token y la

@@ -14,16 +14,17 @@ data class Reply(val status: Int, val body: String, val contentType: String = "a
  * token; bodies over 1 MiB are refused.
  */
 class McpHandler(private val tokens: () -> List<Token>, private val data: CalcData, private val version: String,
-    private val now: () -> Long = System::currentTimeMillis) {
+    private val onUsed: (Token) -> Unit = {}, private val now: () -> Long = System::currentTimeMillis) {
     private val window = HashMap<String, Pair<Long, Int>>()
 
     suspend fun handle(method: String, path: String, headers: Map<String, String>, query: Map<String, String>, body: String): Reply {
         if (method == "OPTIONS") return Reply(204, "")
         if (path.trimEnd('/') !in setOf("/mcp", "")) return error(404, "Not found: use /mcp.")
-        val token = grant(headers, query) ?: return error(401, "Calculadora: wrong or missing token. The Modo MCP is turned on from Arka.")
-        if (limited(token.secret)) return error(429, "Calculadora: too many requests. Wait a minute.")
+        val token = grant(headers, query) ?: return error(401, "Calculadora: wrong, paused, expired or missing token. Create one in the calculator › Modo MCP (or turn it on from Arka).")
+        if (limited(token.id)) return error(429, "Calculadora: too many requests. Wait a minute.")
         if (method != "POST") return error(405, "Use POST with JSON-RPC (MCP Streamable HTTP).")
         if (body.length > MAX_BODY) return error(413, "Request too large.")
+        onUsed(token)
         return try {
             val text = body.trim()
             if (text.startsWith("[")) {
@@ -45,10 +46,12 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: CalcDa
                 .put("serverInfo", JSONObject().put("name", "calculadora").put("title", "Calculadora").put("version", version))
                 .put("instructions", "The user's calculator on their phone. calc_evaluate solves any expression (+ − × ÷ % ^ ! √ sin cos tan ln log π e, " +
                     "exact decimals, degrees); calc_add, calc_subtract, calc_multiply, calc_divide, calc_percent, calc_power and calc_sqrt " +
-                    "take plain numbers. calc_history reads past results; calc_convert_currency and calc_convert_units convert. " +
+                    "take plain numbers. calc_history reads past results; calc_convert_currency and calc_convert_units convert; " +
+                    "calc_voltage_drop is the electrician's voltage drop (current, volts lost, % and a traffic light). " +
                     "Errors carry a code (structuredContent.error.code). " +
                     if (token.access == Access.READ) "This token is read-only." else "calc_type writes on the calculator's screen.")
-                .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", "Arka").put("kind", "redirect").put("mode", token.access.key)))
+                .put("_meta", JSONObject().put(TOKEN_META, JSONObject().put("name", token.name).put("kind", token.kind.key)
+                    .put("usage", token.usage).put("mode", token.access.key).put("expiresAt", token.expiresAt)))
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(CalcTools.available(token.access).map {
                 JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)
@@ -76,7 +79,8 @@ class McpHandler(private val tokens: () -> List<Token>, private val data: CalcDa
         val lower = headers.mapKeys { it.key.lowercase() }
         val given = (lower["authorization"]?.takeIf { it.startsWith("Bearer ", true) }?.substring(7)?.trim()
             ?: lower["x-api-key"]?.trim() ?: query["token"]?.trim())?.takeIf { it.isNotEmpty() }?.toByteArray() ?: return null
-        return tokens().firstOrNull { it.secret.isNotEmpty() && MessageDigest.isEqual(given, it.secret.toByteArray()) }
+        val at = now()
+        return tokens().firstOrNull { it.secret.isNotEmpty() && MessageDigest.isEqual(given, it.secret.toByteArray()) }?.takeIf { it.usable(at) }
     }
 
     @Synchronized private fun limited(id: String): Boolean {
