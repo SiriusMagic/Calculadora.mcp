@@ -152,18 +152,8 @@
     <string name="settings_search_hint">Einstellung suchen…</string>
     <string name="clear_search">Suche löschen</string>
     <string name="settings_no_match">Keine Einstellung passt zu „%1$s“.</string>
-    <string name="settings_section_look">Designs und Personalisierung</string>
     <string name="settings_section_general">Allgemein</string>
-    <string name="settings_section_connections">Verbindungen</string>
-    <string name="settings_theme">Design</string>
-    <string name="custom_accent">Akzentfarbe</string>
     <string name="custom_font_size">Schriftgröße</string>
-    <string name="custom_reset">Aussehen zurücksetzen</string>
-    <string name="custom_hex">Hex</string>
-    <string name="custom_hue">Farbton</string>
-    <string name="custom_saturation">Sättigung</string>
-    <string name="custom_brightness">Helligkeit</string>
-    <string name="custom_color_hint">Tippe oder ziehe auf der Palette, bewege die Regler oder gib eine Farbe ein (#F7931E).</string>
     <string name="theme_black">Schwarz</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_gray">Grau</string>
@@ -185,21 +175,13 @@
     <string name="color_coffee">Kaffee</string>
     <string name="color_white">Weiß</string>
     <string name="color_custom">Meine</string>
-    <string name="settings_language">Sprache</string>
-    <string name="settings_language_hint">Die App öffnet sich neu in der gewählten Sprache.</string>
     <string name="settings_history_clear">Verlauf löschen</string>
     <string name="settings_history_clear_title">Verlauf löschen?</string>
     <string name="settings_history_clear_text">Alle auf diesem Handy gespeicherten Rechnungen werden gelöscht. Das lässt sich nicht rückgängig machen.</string>
-    <string name="kw_theme">design designs dunkel schwarz hintergrund nachtmodus aussehen personalisierung farben theme</string>
-    <string name="kw_accent">farbe farben akzent orange tasten gleich personalisierung palette</string>
-    <string name="kw_font">schrift größe text buchstaben groß klein barrierefreiheit</string>
-    <string name="kw_icon">symbol icon startbildschirm launcher logo</string>
-    <string name="kw_reset">zurücksetzen standard aussehen farbe design</string>
-    <string name="kw_language">sprache übersetzung deutsch español english</string>
     <string name="kw_history">verlauf rechnungen löschen speicher frühere ergebnisse</string>
-    <string name="kw_mcp">mcp ki künstliche intelligenz token hub arka agent claude chatgpt lucía</string>
     <plurals name="history_count">
         <item quantity="one">%d Rechnung auf diesem Handy gespeichert.</item>
         <item quantity="other">%d Rechnungen auf diesem Handy gespeichert.</item>
     </plurals>
+    <string name="privacy_text">Calculadora speichert Verlauf und Einstellungen nur auf diesem Telefon. Das Internet wird nur genutzt, um Wechselkurse zu aktualisieren (von einer festen Adresse, ohne deine Rechnungen zu senden), und für den MCP-Modus, wenn du ihn in Arka einschaltest.</string>
 </resources>

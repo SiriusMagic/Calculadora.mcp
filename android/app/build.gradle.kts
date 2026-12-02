@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.calculadora"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.8.0"
+        versionCode = 10
+        versionName = "0.9.0"
         // Modo MCP: the same public relay as Stone (one device id per app). Empty = no MCP over the internet.
         val relayUrl = (project.findProperty("calcRelayUrl") as String?).orEmpty().trimEnd('/')
         buildConfigField("String", "RELAY_URL", "\"$relayUrl\"")
@@ -46,6 +46,8 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21) } }
 
 dependencies {
+    // Ajustes compartidos de la familia (de Stone): ver familia/ y FAMILIA.md de Inicio.
+    implementation(project(":familia"))
     implementation(platform("androidx.compose:compose-bom:2026.06.01"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3")
@@ -63,3 +65,6 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.79.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// The shared module's tests run with the app's (":app:testDebugUnitTest").
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach { dependsOn(":familia:testDebugUnitTest") }

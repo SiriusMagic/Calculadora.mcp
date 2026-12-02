@@ -1,8 +1,9 @@
 package com.zirakusa.calculadora
 
 import androidx.compose.ui.graphics.Color
-import com.zirakusa.calculadora.data.Languages
-import com.zirakusa.calculadora.data.SettingsSearch
+import com.zirakusa.calculadora.data.AppLanguages
+import com.zirakusa.familia.Languages
+import com.zirakusa.familia.SettingsSearch
 import com.zirakusa.calculadora.ui.Accent
 import com.zirakusa.calculadora.ui.CalcLook
 import com.zirakusa.calculadora.ui.ThemeSpec
@@ -24,12 +25,13 @@ class SettingsTest {
     }
 
     @Test fun languagesLikeStone() {
-        assertEquals(listOf("es", "en", "pt", "fr", "it", "de"), Languages.all.map { it.first })
+        // The calculator offers all six of the family's languages.
+        assertEquals(listOf("es", "en", "pt", "fr", "it", "de"), AppLanguages.codes)
         assertEquals("Français", Languages.label("fr"))
-        assertEquals("pt", Languages.pick("pt", "en"))          // the chosen one wins
-        assertEquals("de", Languages.pick(null, "de"))          // else the phone's, when the app has it
-        assertEquals("es", Languages.pick(null, "ja"))          // else Spanish
-        assertEquals("es", Languages.pick("xx", null))
+        assertEquals("pt", Languages.pick("pt", "en", AppLanguages.codes))          // the chosen one wins
+        assertEquals("de", Languages.pick(null, "de", AppLanguages.codes))          // else the phone's, when the app has it
+        assertEquals("es", Languages.pick(null, "ja", AppLanguages.codes))          // else Spanish
+        assertEquals("es", Languages.pick("xx", null, AppLanguages.codes))
     }
 
     @Test fun theDefaultLookIsTheCalculatorsOwn() {

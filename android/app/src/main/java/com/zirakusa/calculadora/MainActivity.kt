@@ -12,12 +12,17 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.zirakusa.calculadora.data.Languages
+import com.zirakusa.calculadora.data.AppLanguages
 import com.zirakusa.calculadora.data.PrefsHistory
 import com.zirakusa.calculadora.data.RatesSource
 import com.zirakusa.calculadora.floating.FloatingService
 import com.zirakusa.calculadora.mcp.McpMode
+import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.CalcLook
+import com.zirakusa.familia.Familia
+import com.zirakusa.familia.FamiliaApp
+import com.zirakusa.familia.FamiliaColors
+import com.zirakusa.familia.FamiliaHost
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorScreen
 import com.zirakusa.calculadora.ui.CalculatorState
@@ -46,18 +51,19 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The language chosen in Ajustes › Idioma (as in Stone). */
-    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Languages.wrap(newBase))
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(AppLanguages.wrap(newBase))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppIcon.load(this)
         CalcLook.load(this)
+        Familia.load(this)
         enableEdgeToEdge()
         val history = PrefsHistory(this)
         val rates = RatesSource(this)
         McpMode.load(this)
         setContent {
-            CalcTheme {
+            CalcTheme { FamiliaHost(familia(), calcColors()) {
                 val state = remember { CalculatorState(history) }
                 // calc_type (Modo MCP) writes on this screen while it is open.
                 DisposableEffect(state) { McpMode.screen = state; onDispose { McpMode.screen = null } }
@@ -89,12 +95,19 @@ class MainActivity : ComponentActivity() {
                     Route.CURRENCY -> CurrencyScreen(rates, back)
                     Route.UNITS -> UnitsScreen(back)
                     Route.MCP -> McpScreen(::copyLink, ::goToHub, back)
-                    Route.SETTINGS -> SettingsScreen(Languages.current(this), { code -> Languages.choose(this, code); recreate() },
-                        state.history.size, state::clearHistory, { open(Route.SETTINGS, Route.MCP) }, back)
+                    Route.SETTINGS -> SettingsScreen(state.history.size, state::clearHistory, { open(Route.SETTINGS, Route.MCP) }, back)
                     Route.PROFESSIONS -> ProfessionsScreen({ openTool(Route.PROFESSIONS, it) }, back)
                     else -> Route.proTool(route)?.let { ProScreen(it, back) } ?: LaunchedEffect(route) { route = Route.CALCULATOR }
                 }
-            }
+            } }
         }
     }
+
+    /** The calculator for the family's shared settings (module `familia`): it ships all six languages and its own letter size. */
+    private fun familia() = FamiliaApp(getString(R.string.app_name), BuildConfig.VERSION_NAME, "SiriusMagic/calculadora.mcp",
+        getString(R.string.privacy_text), AppLanguages.codes, letterSize = false)
 }
+
+/** The calculator's colours, for the shared screens. */
+@androidx.compose.runtime.Composable private fun calcColors() = FamiliaColors(CalcColors.Background, CalcColors.Chip, CalcColors.Key, CalcColors.Text,
+    CalcColors.Muted, CalcColors.Accent, CalcColors.OnAccent, danger = CalcColors.Error)

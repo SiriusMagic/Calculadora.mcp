@@ -152,18 +152,8 @@
     <string name="settings_search_hint">Buscar um ajuste…</string>
     <string name="clear_search">Limpar busca</string>
     <string name="settings_no_match">Nenhum ajuste corresponde a «%1$s».</string>
-    <string name="settings_section_look">Temas e personalização</string>
     <string name="settings_section_general">Geral</string>
-    <string name="settings_section_connections">Conexões</string>
-    <string name="settings_theme">Tema</string>
-    <string name="custom_accent">Cor de destaque</string>
     <string name="custom_font_size">Tamanho da letra</string>
-    <string name="custom_reset">Restaurar aparência</string>
-    <string name="custom_hex">Hex</string>
-    <string name="custom_hue">Tom</string>
-    <string name="custom_saturation">Saturação</string>
-    <string name="custom_brightness">Brilho</string>
-    <string name="custom_color_hint">Toque ou arraste na paleta, mova os controles ou digite uma cor (#F7931E).</string>
     <string name="theme_black">Preto</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_gray">Cinza</string>
@@ -185,22 +175,14 @@
     <string name="color_coffee">Café</string>
     <string name="color_white">Branco</string>
     <string name="color_custom">Minha</string>
-    <string name="settings_language">Idioma</string>
-    <string name="settings_language_hint">O app abre de novo no idioma escolhido.</string>
     <string name="settings_history_clear">Apagar histórico</string>
     <string name="settings_history_clear_title">Apagar o histórico?</string>
     <string name="settings_history_clear_text">Todos os cálculos salvos neste telefone são apagados. Não dá para desfazer.</string>
-    <string name="kw_theme">tema temas escuro preto fundo modo noite aparência personalização cores</string>
-    <string name="kw_accent">cor cores destaque laranja botões igual personalização paleta</string>
-    <string name="kw_font">letra tamanho texto fonte grande pequena acessibilidade</string>
-    <string name="kw_icon">ícone início launcher logo tela</string>
-    <string name="kw_reset">restaurar redefinir padrão aparência cor tema</string>
-    <string name="kw_language">idioma língua tradução português español english</string>
     <string name="kw_history">histórico cálculos apagar memória anteriores resultados</string>
-    <string name="kw_mcp">mcp ia inteligência artificial token hub arka agente claude chatgpt lucía</string>
     <plurals name="history_count">
         <item quantity="one">%d cálculo salvo neste telefone.</item>
         <item quantity="many">%d cálculos salvos neste telefone.</item>
         <item quantity="other">%d cálculos salvos neste telefone.</item>
     </plurals>
+    <string name="privacy_text">A Calculadora guarda o histórico e os ajustes só neste telefone. Usa a internet apenas para atualizar as taxas de câmbio (de um endereço fixo, sem enviar seus cálculos) e para o Modo MCP, se você ativá-lo no Arka.</string>
 </resources>

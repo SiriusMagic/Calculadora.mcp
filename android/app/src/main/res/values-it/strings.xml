@@ -152,18 +152,8 @@
     <string name="settings_search_hint">Cerca un\'impostazione…</string>
     <string name="clear_search">Cancella ricerca</string>
     <string name="settings_no_match">Nessuna impostazione corrisponde a «%1$s».</string>
-    <string name="settings_section_look">Temi e personalizzazione</string>
     <string name="settings_section_general">Generali</string>
-    <string name="settings_section_connections">Connessioni</string>
-    <string name="settings_theme">Tema</string>
-    <string name="custom_accent">Colore di accento</string>
     <string name="custom_font_size">Dimensione del testo</string>
-    <string name="custom_reset">Ripristina aspetto</string>
-    <string name="custom_hex">Hex</string>
-    <string name="custom_hue">Tonalità</string>
-    <string name="custom_saturation">Saturazione</string>
-    <string name="custom_brightness">Luminosità</string>
-    <string name="custom_color_hint">Tocca o trascina sulla tavolozza, muovi i cursori o scrivi un colore (#F7931E).</string>
     <string name="theme_black">Nero</string>
     <string name="theme_dark">Scuro</string>
     <string name="theme_gray">Grigio</string>
@@ -185,22 +175,14 @@
     <string name="color_coffee">Caffè</string>
     <string name="color_white">Bianco</string>
     <string name="color_custom">Mio</string>
-    <string name="settings_language">Lingua</string>
-    <string name="settings_language_hint">L\'app si riapre nella lingua scelta.</string>
     <string name="settings_history_clear">Cancella cronologia</string>
     <string name="settings_history_clear_title">Cancellare la cronologia?</string>
     <string name="settings_history_clear_text">Tutti i calcoli salvati su questo telefono vengono cancellati. Non si può annullare.</string>
-    <string name="kw_theme">tema temi scuro nero sfondo modalità notte aspetto personalizzazione colori</string>
-    <string name="kw_accent">colore colori accento arancione pulsanti uguale personalizzazione tavolozza</string>
-    <string name="kw_font">testo dimensione carattere lettere grande piccolo accessibilità</string>
-    <string name="kw_icon">icona home launcher logo schermata</string>
-    <string name="kw_reset">ripristina reimposta predefinito aspetto colore tema</string>
-    <string name="kw_language">lingua traduzione italiano español english</string>
     <string name="kw_history">cronologia calcoli cancella memoria precedenti risultati</string>
-    <string name="kw_mcp">mcp ia intelligenza artificiale token hub arka agente claude chatgpt lucía</string>
     <plurals name="history_count">
         <item quantity="one">%d calcolo salvato su questo telefono.</item>
         <item quantity="many">%d calcoli salvati su questo telefono.</item>
         <item quantity="other">%d calcoli salvati su questo telefono.</item>
     </plurals>
+    <string name="privacy_text">Calculadora conserva la cronologia e le impostazioni solo su questo telefono. Usa internet solo per aggiornare i tassi di cambio (da un indirizzo fisso, senza inviare i tuoi calcoli) e per la modalità MCP, se la attivi in Arka.</string>
 </resources>
