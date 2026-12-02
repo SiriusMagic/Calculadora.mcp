@@ -12,10 +12,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.zirakusa.calculadora.data.Languages
 import com.zirakusa.calculadora.data.PrefsHistory
 import com.zirakusa.calculadora.data.RatesSource
 import com.zirakusa.calculadora.floating.FloatingService
 import com.zirakusa.calculadora.mcp.McpMode
+import com.zirakusa.calculadora.ui.CalcLook
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorScreen
 import com.zirakusa.calculadora.ui.CalculatorState
@@ -26,6 +28,7 @@ import com.zirakusa.calculadora.ui.SettingsScreen
 import com.zirakusa.calculadora.ui.convert.CurrencyScreen
 import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.ProScreen
+import com.zirakusa.calculadora.ui.pro.ProfessionsScreen
 import com.zirakusa.calculadora.ui.pro.ProTool
 import kotlinx.coroutines.launch
 
@@ -42,9 +45,13 @@ class MainActivity : ComponentActivity() {
         if (open != null) startActivity(open) else android.widget.Toast.makeText(this, R.string.mcp_paste_in_hub, android.widget.Toast.LENGTH_LONG).show()
     }
 
+    /** The language chosen in Ajustes › Idioma (as in Stone). */
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppIcon.load(this)
+        CalcLook.load(this)
         enableEdgeToEdge()
         val history = PrefsHistory(this)
         val rates = RatesSource(this)
@@ -61,13 +68,19 @@ class MainActivity : ComponentActivity() {
                 val go: (String) -> Unit = { to -> scope.launch { drawer.snapTo(DrawerValue.Closed); route = to } }
                 LifecycleResumeEffect(Unit) { state.reloadHistory(); onPauseOrDispose { state.keepUnsaved() } } // the floating window adds to it too; leaving keeps an unsaved result
                 BackHandler(drawer.isOpen) { scope.launch { drawer.close() } }
-                BackHandler(!drawer.isOpen && route != Route.CALCULATOR) { route = Route.CALCULATOR }
-                val back = { route = Route.CALCULATOR }
+                // A tool opened from the Profesiones cards goes back to them, Modo MCP opened from Ajustes back to Ajustes;
+                // anything opened from the menu, to the calculator.
+                var parent by rememberSaveable { mutableStateOf(Route.CALCULATOR) }
+                val back = { route = if (Route.proTool(route) != null || route == Route.MCP) parent.also { parent = Route.CALCULATOR } else Route.CALCULATOR }
+                BackHandler(!drawer.isOpen && route != Route.CALCULATOR) { back() }
+                val open: (String, String) -> Unit = { from, to -> parent = from; go(to) }
+                val openTool: (String, ProTool) -> Unit = { from, tool -> open(from, Route.pro(tool)) }
                 when (route) {
-                    Route.CALCULATOR -> ModalNavigationDrawer({ MenuSheet(go) }, drawerState = drawer) {
+                    Route.CALCULATOR -> ModalNavigationDrawer({ MenuSheet { to -> open(Route.CALCULATOR, to) } }, drawerState = drawer) {
                         // Σ long press: the same shortcuts as the menu's, one tap closer.
                         val quick = listOf(stringResource(R.string.currency) to { go(Route.CURRENCY) }, stringResource(R.string.units) to { go(Route.UNITS) },
-                            stringResource(R.string.pro_voltage_drop) to { go(Route.pro(ProTool.VOLTAGE_DROP)) }, stringResource(R.string.settings) to { go(Route.SETTINGS) })
+                            stringResource(R.string.pro_voltage_drop) to { openTool(Route.CALCULATOR, ProTool.VOLTAGE_DROP) },
+                            stringResource(R.string.menu_professions) to { go(Route.PROFESSIONS) }, stringResource(R.string.settings) to { go(Route.SETTINGS) })
                         CalculatorScreen(state,
                             // Like the phone: the calculator becomes a small window and you go back to what you were doing.
                             onFloat = { if (FloatingService.open(this)) moveTaskToBack(true) },
@@ -76,7 +89,9 @@ class MainActivity : ComponentActivity() {
                     Route.CURRENCY -> CurrencyScreen(rates, back)
                     Route.UNITS -> UnitsScreen(back)
                     Route.MCP -> McpScreen(::copyLink, ::goToHub, back)
-                    Route.SETTINGS -> SettingsScreen(back)
+                    Route.SETTINGS -> SettingsScreen(Languages.current(this), { code -> Languages.choose(this, code); recreate() },
+                        state.history.size, state::clearHistory, { open(Route.SETTINGS, Route.MCP) }, back)
+                    Route.PROFESSIONS -> ProfessionsScreen({ openTool(Route.PROFESSIONS, it) }, back)
                     else -> Route.proTool(route)?.let { ProScreen(it, back) } ?: LaunchedEffect(route) { route = Route.CALCULATOR }
                 }
             }

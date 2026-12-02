@@ -9,6 +9,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -22,6 +24,15 @@ import com.zirakusa.calculadora.ui.MenuSheet
 import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropState
+import com.zirakusa.calculadora.ui.pro.LedResistorScreen
+import com.zirakusa.calculadora.ui.pro.LedResistorState
+import com.zirakusa.calculadora.ui.pro.ProTool
+import com.zirakusa.calculadora.ui.pro.ProfessionsScreen
+import com.zirakusa.calculadora.ui.Accent
+import com.zirakusa.calculadora.ui.CalcLook
+import com.zirakusa.calculadora.ui.SettingsScreen
+import com.zirakusa.calculadora.ui.ThemeSpec
+import com.zirakusa.calculadora.engine.Gauge
 import com.zirakusa.calculadora.mcp.McpMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -75,12 +86,82 @@ class ScreenshotsTest {
     @Test fun sideMenu() {
         var went = ""
         compose.setContent { CalcTheme { MenuSheet { went = it } } }
-        listOf("Herramientas".uppercase(), "Profesiones".uppercase(), "Electricidad", "Modo MCP", "Ajustes", "Conversor de unidades").forEach {
+        listOf("Herramientas".uppercase(), "Profesiones".uppercase(), "Electricidad", "Electrónica", "Todas las profesiones", "Modo MCP", "Ajustes",
+            "Conversor de unidades").forEach {
             compose.onNodeWithText(it).assertExists()
         }
         onView(isRoot()).captureRoboImage("build/screenshots/calc-menu.png")
         compose.onNodeWithText("Caída de tensión").performClick()
         assertEquals("pro/voltage_drop", went)
+        compose.onNodeWithText("Todas las profesiones").performClick()
+        assertEquals("professions", went)
+    }
+
+    @Test fun professionCards() {
+        var tool: ProTool? = null
+        compose.setContent { CalcTheme { ProfessionsScreen({ tool = it }) {} } }
+        compose.onNodeWithText("Electricidad").assertExists(); compose.onNodeWithText("Electrónica").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-professions.png")
+        compose.onNodeWithText("Resistencia para LED").performClick()
+        assertEquals(ProTool.LED_RESISTOR, tool)
+    }
+
+    /** The languages brought from Stone: the same screen in German. */
+    @Test @Config(qualifiers = "de-w411dp-h891dp-xhdpi") fun professionCardsInGerman() {
+        compose.setContent { CalcTheme { ProfessionsScreen({}) {} } }
+        listOf("Berufe", "Elektrik", "Elektronik", "Spannungsfall", "LED-Vorwiderstand").forEach { compose.onNodeWithText(it).assertExists() }
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-professions-de.png")
+    }
+
+    @Test fun ledResistor() {
+        val state = LedResistorState()
+        compose.setContent { CalcTheme { LedResistorScreen(state) {} } }
+        // 5 V, red, 20 mA (the defaults): 160 Ω, ¼ W.
+        assertEquals(2, compose.onAllNodesWithText("160 Ω").fetchSemanticsNodes().size)   // exact and standard are the same here
+        compose.onNodeWithText("Usa una resistencia de ¼ W").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-led.png")
+        compose.onNodeWithText("12 V").performClick()
+        compose.onNodeWithText("Blanco/Azul · 3,2 V").performClick()
+        compose.onNodeWithText("430 Ω").assertExists()
+        compose.onNodeWithText("Usa una resistencia de ½ W").assertExists()
+        // 3,3 V still lights a white LED (5 Ω), but not one of 3,6 V.
+        compose.onNodeWithText("3,3 V").performClick()
+        compose.onNodeWithText("5 Ω").assertExists()
+        state.led = null; state.customLed = "3,6"
+        compose.onNodeWithText("El voltaje del LED debe ser menor que el de la fuente.").assertExists()
+    }
+
+    @Test fun settingsSearchAndLook() {
+        CalcLook.load(org.robolectric.RuntimeEnvironment.getApplication())
+        var cleared = 0
+        compose.setContent { CalcTheme { SettingsScreen("es", {}, 3, { cleared++ }, {}) {} } }
+        listOf("Buscar un ajuste…", "Tema", "Color de acento", "Tamaño de letra", "Idioma").forEach { compose.onNodeWithText(it).assertExists() }
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-settings.png")
+        // The search filters as you type, without minding accents.
+        compose.onNodeWithText("Buscar un ajuste…").performTextInput("idióma")
+        compose.onNodeWithText("Español").assertExists(); compose.onNodeWithText("Deutsch").assertExists()
+        compose.onNodeWithText("Color de acento").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Limpiar búsqueda").performClick()
+        compose.onNodeWithText("Color de acento").assertExists()
+        compose.onNodeWithText("Buscar un ajuste…").performTextInput("historial")
+        compose.onNodeWithText("3 cálculos guardados en este teléfono.").assertExists()
+        compose.onNodeWithText("Borrar historial").performClick()
+        compose.onNodeWithText("Borrar todo").performClick(); assertEquals(1, cleared)
+        compose.onNodeWithContentDescription("Limpiar búsqueda").performClick()
+        compose.onNodeWithText("Buscar un ajuste…").performTextInput("xyz")
+        compose.onNodeWithText("Ningún ajuste coincide con «xyz».").assertExists()
+        compose.onNodeWithContentDescription("Limpiar búsqueda").performClick()
+        // A theme and an accent change the look at once; «Restablecer» brings back black and orange.
+        compose.onNodeWithText("Medianoche").performScrollTo().performClick()
+        assertEquals(ThemeSpec.MIDNIGHT, CalcLook.theme)
+        compose.onNodeWithContentDescription("Azul").performClick()
+        assertEquals(Accent.BLUE, CalcLook.accent)
+        compose.waitForIdle()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-settings-look.png")
+        compose.onNodeWithContentDescription("Mío").performClick()
+        compose.onNodeWithText("Hex").assertExists()
+        compose.onNodeWithText("Restablecer apariencia").performScrollTo().performClick()
+        assertEquals(ThemeSpec.BLACK, CalcLook.theme); assertEquals(Accent.ORANGE, CalcLook.accent)
     }
 
     @Test fun voltageDrop() {
@@ -90,11 +171,26 @@ class ScreenshotsTest {
         state.power = "1500"; state.distance = "30"
         compose.onNodeWithText("ΔV 3,96 %").assertExists()
         compose.onAllNodesWithText("Medio").onFirst().assertExists()
-        compose.onNodeWithText("Para quedar en 3 % o menos: 10 AWG · 5,26 mm².").assertExists()
+        // Above 3 %: the ideal cable inside the result, and «Aplicar» switches to it at once.
+        compose.onNodeWithText("Cable ideal (cobre)").assertExists()
+        compose.onNodeWithText("Valor seguro: ΔV 2,48 %").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-voltage-drop.png")
-        compose.onNodeWithText("14 AWG · 2,08 mm²").performClick()
+        compose.onNodeWithText("Aplicar 10 AWG").performClick()
+        assertEquals(Gauge.AWG10, state.gauge)
+        compose.onNodeWithText("ΔV 2,48 %").assertExists()
+        compose.onNodeWithText("Cable ideal (cobre)").assertDoesNotExist()
+        // Power factor: off by default; on, a field appears and the legend follows it.
+        compose.onNodeWithText("Cobre a 75 °C", substring = true).assertTextContains("factor de potencia 1.", substring = true)
+        compose.onNodeWithText("Usar factor de potencia").performScrollTo().performClick()
+        assertEquals(true, state.usePowerFactor)
+        compose.onNodeWithText("0,85").assertExists()
+        compose.onNodeWithText("Cobre a 75 °C", substring = true).assertTextContains("factor de potencia 0,85.", substring = true)
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-voltage-drop-pf.png")
+        compose.onNodeWithText("Usar factor de potencia").performScrollTo().performClick()
+        compose.onNodeWithText("0,85").assertDoesNotExist()
+        compose.onNodeWithText("14 AWG · 2,08 mm²").performScrollTo().performClick()
         compose.onNodeWithText("Precaución").assertExists()
-        compose.onNodeWithText("Otro").performClick()
+        compose.onNodeWithText("Otro").performScrollTo().performClick()
         compose.onNodeWithText("Tu voltaje").performTextInput("12")
         compose.onNodeWithText("Riesgo crítico").assertExists()
     }

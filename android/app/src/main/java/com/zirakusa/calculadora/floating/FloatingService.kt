@@ -23,7 +23,9 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.zirakusa.calculadora.MainActivity
 import com.zirakusa.calculadora.R
+import com.zirakusa.calculadora.data.Languages
 import com.zirakusa.calculadora.data.PrefsHistory
+import com.zirakusa.calculadora.ui.CalcLook
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorState
 
@@ -36,9 +38,13 @@ class FloatingService : LifecycleService(), SavedStateRegistryOwner {
     override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
     private var view: ComposeView? = null
 
+    /** The window speaks the language chosen in Ajustes, like the app. */
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Languages.wrap(newBase))
+
     override fun onCreate() {
         saved.performAttach(); saved.performRestore(null)
         super.onCreate()
+        CalcLook.load(this)
         ServiceCompat.startForeground(this, 1, notification(),
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0)
         show()

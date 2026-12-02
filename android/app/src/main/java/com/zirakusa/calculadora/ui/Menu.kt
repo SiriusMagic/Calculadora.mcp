@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Straighten
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +32,8 @@ object Route {
     const val UNITS = "units"
     const val MCP = "mcp"
     const val SETTINGS = "settings"
+    /** Profesiones: the cards by trade. */
+    const val PROFESSIONS = "professions"
     private const val PRO = "pro/"
     fun pro(tool: ProTool) = PRO + tool.id
     fun proTool(route: String) = if (route.startsWith(PRO)) ProTool.of(route.removePrefix(PRO)) else null
@@ -45,6 +48,7 @@ object Route {
             Item(Icons.Outlined.CurrencyExchange, stringResource(R.string.currency)) { onGo(Route.CURRENCY) }
             Item(Icons.Outlined.Straighten, stringResource(R.string.units)) { onGo(Route.UNITS) }
             Header(R.string.menu_professions)
+            Item(Icons.Outlined.WorkOutline, stringResource(R.string.pro_all)) { onGo(Route.PROFESSIONS) }
             Profession.entries.forEach { profession ->
                 var open by rememberSaveable(profession.name) { mutableStateOf(true) }
                 NavigationDrawerItem(label = { Text(stringResource(profession.title)) }, selected = false, onClick = { open = !open },

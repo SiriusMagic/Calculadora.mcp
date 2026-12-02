@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,12 +53,12 @@ import com.zirakusa.calculadora.mcp.Token
                 Text(stringResource(R.string.mcp_redirect_hint), Modifier.weight(1f), color = CalcColors.Muted)
                 Switch(McpMode.hubRedirect, McpMode::redirect, colors = accent())
             }
-            if (McpMode.hubRedirect) Button(goToHub, colors = ButtonDefaults.buttonColors(CalcColors.Accent, Color.Black)) { Text(stringResource(R.string.mcp_go_to_hub)) }
+            if (McpMode.hubRedirect) Button(goToHub, colors = ButtonDefaults.buttonColors(CalcColors.Accent, CalcColors.OnAccent)) { Text(stringResource(R.string.mcp_go_to_hub)) }
         }
         if (McpMode.hubRedirect) return@Column
         Card(stringResource(R.string.mcp_tokens)) {
             if (creating) Editor({ creating = false }) { copy(McpMode.linkFor(it.secret)); creating = false }
-            else Button({ creating = true }, colors = ButtonDefaults.buttonColors(CalcColors.Accent, Color.Black)) { Text(stringResource(R.string.mcp_create)) }
+            else Button({ creating = true }, colors = ButtonDefaults.buttonColors(CalcColors.Accent, CalcColors.OnAccent)) { Text(stringResource(R.string.mcp_create)) }
             McpMode.tokens.forEach { TokenRow(it, copy) }
         }
     }
@@ -97,19 +96,19 @@ import com.zirakusa.calculadora.mcp.Token
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(0, 7, 30, 90, 365).forEach { d ->
             FilterChip(days == d, { days = d }, { Text(if (d == 0) stringResource(R.string.mcp_forever) else stringResource(R.string.mcp_days, d)) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = Color.Black))
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = CalcColors.OnAccent))
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         TextButton(onCancel) { Text(stringResource(R.string.cancel), color = CalcColors.Text) }
-        Button({ onCreated(McpMode.create(name, access, kind, usage, days)) }, colors = ButtonDefaults.buttonColors(CalcColors.Accent, Color.Black)) {
+        Button({ onCreated(McpMode.create(name, access, kind, usage, days)) }, colors = ButtonDefaults.buttonColors(CalcColors.Accent, CalcColors.OnAccent)) {
             Text(stringResource(R.string.mcp_create_copy))
         }
     }
 }
 
 @Composable private fun Chip(on: Boolean, label: Int, onClick: () -> Unit) = FilterChip(on, onClick, { Text(stringResource(label)) },
-    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = Color.Black))
+    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = CalcColors.OnAccent))
 
 @Composable private fun TokenRow(token: Token, copy: (String) -> Unit) {
     var confirm by remember { mutableStateOf(false) }

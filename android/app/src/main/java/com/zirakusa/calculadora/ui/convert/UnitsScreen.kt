@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.ui.graphics.Color
 import com.zirakusa.calculadora.ui.CalcColors
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -28,7 +27,7 @@ import com.zirakusa.calculadora.engine.Units
         emptyList(), onBack) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Category.entries.forEach { c -> FilterChip(c == category, { category = c }, { Text(stringResource(categoryName(c))) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = Color.Black)) }
+                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = CalcColors.OnAccent)) }
         }
     }
 }

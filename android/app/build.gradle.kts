@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.calculadora"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.7.0"
+        versionCode = 9
+        versionName = "0.8.0"
         // Modo MCP: the same public relay as Stone (one device id per app). Empty = no MCP over the internet.
         val relayUrl = (project.findProperty("calcRelayUrl") as String?).orEmpty().trimEnd('/')
         buildConfigField("String", "RELAY_URL", "\"$relayUrl\"")
@@ -27,6 +27,10 @@ android {
             // Signed like Stone and Gateway Hub, so the hub recognises the calculator as the same developer.
             signingConfig = signingConfigs.getByName("debug")
         }
+    }
+    // Ajustes › Idioma changes the language inside the app (as in Stone): every language ships in the APK.
+    bundle {
+        language { enableSplit = false }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

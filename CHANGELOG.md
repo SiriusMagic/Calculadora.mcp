@@ -1,3 +1,34 @@
+# Calculadora 0.8.0
+
+- **Caída de tensión: cable ideal con «Aplicar»**. Si el calibre elegido da Medio, Precaución o Riesgo crítico (más de
+  3 %), la tarjeta del resultado muestra el calibre de cobre mínimo (14 a 2 AWG) que entra en Valor seguro, con su ΔV, y
+  un botón **«Aplicar X AWG»** que lo elige y recalcula al instante. Nunca recomienda un cable más delgado; si ni 2 AWG
+  alcanza, lo dice.
+- **Caída de tensión: factor de potencia opcional**. Interruptor **«Usar factor de potencia»**, apagado de fábrica (vale
+  1,0). Al encenderlo aparece el campo (propone 0,85; acepta de 0,1 a 1) y la leyenda de abajo muestra el factor en uso.
+  La corriente pasa a P ÷ (V × fp); no se cuenta la reactancia del cable (lado conservador). `calc_voltage_drop` acepta
+  `power_factor`.
+- **Formulario más compacto**: potencia y distancia lado a lado, voltajes en una sola fila que se desliza, monofásico y
+  trifásico en una fila y los calibres en 2 columnas.
+- **Profesiones con tarjetas por oficio** (Menú › Profesiones › Todas las profesiones, o Σ mantenido): Electricidad y
+  la nueva **Electrónica**, lado a lado. Una herramienta abierta desde las tarjetas vuelve a ellas.
+- **Nueva: Electrónica › Resistencia para LED (Ley de Ohm)**. Fuente de 3,3, 5, 12 o 24 V u «Otro»; LED Rojo 1,8 V,
+  Verde/Amarillo 2,1 V, Blanco/Azul 3,2 V u «Otro»; corriente en mA (20 de fábrica). Muestra la resistencia exacta, el
+  **valor comercial E24 más cercano**, la corriente y potencia reales con ese valor y si usar **¼ W o ½ W** (con el doble
+  de margen; avisa si hace falta más). Nueva herramienta MCP **`calc_led_resistor`** (solo lectura).
+- **Ajustes con buscador**: barra «Buscar un ajuste…» con lupa y botón de limpiar; filtra al escribir por nombre y
+  palabras relacionadas (color, tema, idioma, historial…), sin importar tildes ni mayúsculas.
+- **Temas y personalización, traído de Stone** (sin lo del reproductor): 10 temas (Negro de fábrica, Oscuro, Gris,
+  Medianoche, Café, Océano, Bosque, Vino, Violeta, Pizarra) con vista previa de teclado, **color de acento** (Naranja de
+  fábrica y 9 más, o «Mío» con la paleta táctil, tono, saturación, brillo y hex de Stone), **tamaño de letra** y
+  «Restablecer apariencia». Se aplica también a la ventana flotante.
+- **Idioma, traído de Stone**: Español, English, Português, Français, Italiano y Deutsch, con traducciones completas. Hasta
+  que eliges uno, usa el del teléfono (o español).
+- **Historial en Ajustes**: cuántos cálculos hay guardados y «Borrar historial» (pide confirmar). Y un acceso al Modo MCP.
+- 55 pruebas (cable ideal, factor de potencia, resistencia para LED, E24, buscador, idiomas, tema, MCP y capturas, una en
+  alemán).
+- APK: 1,79 MB → 1,91 MB (cuatro idiomas nuevos y las pantallas nuevas).
+
 # Calculadora 0.7.0
 
 - **Barra de arriba limpia, solo 3 botones**: **☰ Menú** a la izquierda; **Historial** y **ventana flotante (PiP)** a la

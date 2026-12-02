@@ -73,8 +73,41 @@ class VoltageDropTest {
         assertTrue(Gauge.entries.zipWithNext().all { (a, b) -> a.ohmsPerKm > b.ohmsPerKm })
     }
 
+    @Test fun powerFactorRaisesTheCurrent() {
+        // 1500 W at 120 V with fp 0,85: 14,71 A, and the drop grows the same: 4,66 %.
+        val r = VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG12, Phase.SINGLE, 0.85)
+        assertEquals("14,71", VoltageDrop.format(r.current))
+        assertEquals("4,65", VoltageDrop.format(r.percent))
+        assertEquals(DropLevel.MEDIUM, r.level)
+        // fp 1 is the same as leaving it out.
+        assertEquals(VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG12).percent, VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG12, Phase.SINGLE, 1.0).percent, 0.0)
+        listOf(0.0, 0.05, 1.01, Double.NaN).forEach { pf ->
+            assertEquals("INVALID_ARGUMENT", assertThrows(CalcError::class.java) { VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG12, Phase.SINGLE, pf) }.code)
+        }
+    }
+
+    @Test fun theIdealCableOnlyAboveThreePercent() {
+        // 12 AWG gives 3,96 % (medium): the ideal one is 10 AWG, safe at 2,48 %.
+        val medium = VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG12)
+        assertEquals(Gauge.AWG10, medium.better)
+        assertEquals("2,48", VoltageDrop.format(medium.suggestedPercent!!))
+        // Applying it: safe, nothing more to recommend.
+        val applied = VoltageDrop.calculate(1500.0, 120.0, 30.0, medium.better!!)
+        assertEquals(DropLevel.SAFE, applied.level); assertNull(applied.better)
+        // Critical with 14 AWG at 50 m: the minimum safe copper is 4 AWG (6 AWG still gives 3,35 %).
+        val critical = VoltageDrop.calculate(3000.0, 120.0, 50.0, Gauge.AWG14)
+        assertEquals(Gauge.AWG4, critical.better)
+        assertTrue(critical.suggestedPercent!! <= 3.0)
+        // A thinner wire is never recommended, and when no copper gauge is enough there is nothing to apply.
+        assertNull(VoltageDrop.calculate(1500.0, 120.0, 30.0, Gauge.AWG2).better)
+        assertNull(VoltageDrop.calculate(100_000.0, 12.0, 100.0, Gauge.AWG14).better)
+    }
+
     @Test fun everyProfessionToolHasARoute() {
         assertTrue(Profession.ELECTRICITY.tools.contains(ProTool.VOLTAGE_DROP))
+        assertTrue(Profession.ELECTRONICS.tools.contains(ProTool.LED_RESISTOR))
+        // Every tool belongs to exactly one trade.
+        assertEquals(ProTool.entries.toList(), Profession.entries.flatMap { it.tools }.sorted())
         ProTool.entries.forEach { assertEquals(it, Route.proTool(Route.pro(it))) }
         assertNull(Route.proTool("pro/nothing")); assertNull(Route.proTool(Route.UNITS))
     }
