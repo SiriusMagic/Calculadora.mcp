@@ -5,6 +5,7 @@ import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.mcp.Access
 import com.zirakusa.calculadora.mcp.CalcData
 import com.zirakusa.calculadora.mcp.HubLink
+import com.zirakusa.calculadora.mcp.Kind
 import com.zirakusa.calculadora.mcp.McpHandler
 import com.zirakusa.calculadora.mcp.McpMode
 import com.zirakusa.calculadora.mcp.Token
@@ -32,9 +33,11 @@ class McpTest {
         override suspend fun rates(fresh: Boolean) = Rates("USD", mapOf("EUR" to BigDecimal("0.9"), "MXN" to BigDecimal("18")), 1_763_596_800)
         override fun type(expression: String, equals: Boolean): String? { typed = expression to equals; return if (equals) "42" else null }
     }
-    private val reader = Token("cal_" + "r".repeat(40), Access.READ)
-    private val writer = Token("cal_" + "w".repeat(40))
-    private val handler = McpHandler({ listOf(reader, writer) }, data, "0.3.0")
+    private val reader = Token("r", "Claude", "cal_" + "r".repeat(40), Access.READ, Kind.HUB, "Cuentas")
+    private val writer = Token("w", "ChatGPT", "cal_" + "w".repeat(40), Access.WRITE)
+    private val paused = Token("p", "Pausado", "cal_" + "p".repeat(40), Access.WRITE, paused = true)
+    private val expired = Token("e", "Viejo", "cal_" + "e".repeat(40), Access.WRITE, expiresAt = 1)
+    private val handler = McpHandler({ listOf(reader, writer, paused, expired) }, data, "0.3.0")
 
     private fun rpc(token: Token, method: String, params: JSONObject = JSONObject()) = runBlocking {
         JSONObject(handler.handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${token.secret}"), emptyMap(),
@@ -49,7 +52,33 @@ class McpTest {
         val read = rpc(reader, "tools/list").getJSONArray("tools").toString()
         assertTrue(read.contains("calc_multiply")); assertTrue(read.contains("calc_convert_currency")); assertFalse(read.contains("calc_type"))
         assertTrue(rpc(writer, "tools/list").getJSONArray("tools").toString().contains("calc_history_clear"))
-        assertEquals("redirect", rpc(reader, "initialize").getJSONObject("_meta").getJSONObject(McpHandler.TOKEN_META).getString("kind"))
+        assertEquals("hub", rpc(reader, "initialize").getJSONObject("_meta").getJSONObject(McpHandler.TOKEN_META).getString("kind"))
+    }
+
+    @Test fun pausedAndExpiredTokensAreRefused() {
+        listOf(paused, expired).forEach { t ->
+            val reply = runBlocking { handler.handle("POST", "/mcp", mapOf("Authorization" to "Bearer ${t.secret}"), emptyMap(), "{}") }
+            assertEquals(401, reply.status)
+        }
+        val unknown = runBlocking { handler.handle("POST", "/mcp", emptyMap(), mapOf("token" to "cal_nope"), "{}") }
+        assertEquals(401, unknown.status)
+    }
+
+    /** Profesiones › Electricidad › Caída de tensión, for the AI: list, good call, bad arguments and «not found». */
+    @Test fun voltageDropTool() {
+        assertTrue(rpc(reader, "tools/list").getJSONArray("tools").toString().contains("calc_voltage_drop"))
+        val r = ok(reader, "calc_voltage_drop", JSONObject().put("power_w", 1500).put("voltage_v", 120).put("distance_m", "30").put("gauge_awg", 12))
+        assertEquals("12.5", r.getString("current_a")); assertEquals("4.75", r.getString("drop_v"))
+        assertEquals("115.25", r.getString("voltage_at_load_v")); assertEquals("3.96", r.getString("drop_percent"))
+        assertEquals("medium", r.getString("level")); assertEquals(10, r.getInt("suggested_awg"))
+        assertEquals("single", r.getString("phase"))
+        val tri = ok(reader, "calc_voltage_drop", JSONObject().put("power_w", 10000).put("voltage_v", 220).put("distance_m", 50).put("gauge_awg", 8).put("phase", "three"))
+        assertEquals("safe", tri.getString("level"))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", "mucho").put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12)))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 0).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12)))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 12).put("phase", "dos")))
+        assertEquals("TOO_BIG", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 99999).put("gauge_awg", 12)))
+        assertEquals("UNKNOWN_GAUGE", code(reader, "calc_voltage_drop", JSONObject().put("power_w", 100).put("voltage_v", 120).put("distance_m", 30).put("gauge_awg", 13)))
     }
 
     @Test fun operationsAreExactAndGoThroughTheEngine() {
@@ -91,17 +120,37 @@ class McpTest {
         assertTrue(data.history.isEmpty())
     }
 
-    @Test fun arkaTurnsThePublicLinkOnAndOff() {
+    @Test fun arkaTurnsTheRedirectOnAndOff() {
         McpMode.load(androidx.test.core.app.ApplicationProvider.getApplicationContext())
-        McpMode.turnRemote(false)
+        McpMode.redirect(false)
         assertEquals("REDIRECT_OFF", HubLink.answer(true).getString("error"))
         // Only the same developer (Arka) may connect, disconnect, read the status or run a tool.
         listOf(HubLink.connect(false), HubLink.disconnect(false), HubLink.status(false), HubLink.tool(false, "{}"))
             .forEach { assertEquals("NOT_SAME_DEVELOPER", it.getString("error")) }
         assertTrue(HubLink.connect(true).getString("link")!!.contains("/mcp?token=cal_"))
+        assertTrue(McpMode.hubRedirect)                                   // Arka's «Activar MCP» is «Redireccionar a Hub»
         assertTrue(HubLink.status(true).getBoolean("remote"))
+        // While redirecting only the hub's token is served; the user's tokens wait.
+        val mine = McpMode.create("Claude", Access.READ, Kind.LLM, "", 0)
+        assertEquals(listOf(Kind.REDIRECT), McpMode.served().map { it.kind })
         assertFalse(HubLink.disconnect(true).getBoolean("remote"))
+        assertEquals(listOf(mine.secret), McpMode.served().map { it.secret })
+        McpMode.revoke(mine.id)
+        assertTrue(McpMode.served().isEmpty())
         assertEquals("REDIRECT_OFF", HubLink.answer(true).getString("error"))
+    }
+
+    @Test fun userTokensArePausedAndRevoked() {
+        McpMode.load(androidx.test.core.app.ApplicationProvider.getApplicationContext())
+        val t = McpMode.create("  ", Access.WRITE, Kind.HUB, "x".repeat(500), 30)
+        assertTrue(t.name.startsWith("Agente")); assertEquals(Token.USAGE_MAX, t.usage.length); assertTrue(t.expiresAt > 0)
+        assertTrue(t.secret.startsWith("cal_")); assertTrue(McpMode.linkFor(t.secret).endsWith("/mcp?token=${t.secret}"))
+        McpMode.setPaused(t.id, true)
+        assertTrue(McpMode.tokens.first { it.id == t.id }.paused)
+        // Saved and read back: the list never holds the hub's own token.
+        assertEquals(listOf(t.id), Token.parse(Token.serialize(McpMode.tokens + Token("z", "Hub", "cal_" + "z".repeat(40), Access.WRITE, Kind.REDIRECT))).map { it.id })
+        McpMode.revoke(t.id)
+        assertTrue(McpMode.tokens.none { it.id == t.id })
     }
 
     @Test fun theOldHubTokenIsKept() {
@@ -111,17 +160,25 @@ class McpTest {
         assertEquals(null, com.zirakusa.calculadora.mcp.Legacy.redirectSecret(""))
     }
 
-    /** Lucía runs a tool on the phone through the same handler, with or without the public link. */
+    /** Lucía runs a tool on the phone through the same handler, only with «Permitir MCP local» (or the redirect) on. */
     @Test fun luciaRunsToolsOnThePhone() {
         val relay = McpMode.relayUrl
         McpMode.relayUrl = ""                                             // no relay in tests
         McpMode.load(org.robolectric.RuntimeEnvironment.getApplication())
-        McpMode.turnRemote(false)
+        McpMode.redirect(false); McpMode.allowLocal(false)
+        assertEquals(null, McpMode.local("{}"))
+        assertEquals("LOCAL_MCP_OFF", HubLink.tool(true, "{}").getString("error"))
+        McpMode.allowLocal(true)
+        assertTrue(HubLink.status(true).getBoolean("localMcp"))
         val list = JSONObject(McpMode.local("""{"jsonrpc":"2.0","id":1,"method":"tools/list"}""")!!)
         assertTrue(list.getJSONObject("result").getJSONArray("tools").length() > 0)
         val viaProvider = JSONObject(HubLink.tool(true, """{"jsonrpc":"2.0","id":2,"method":"tools/list"}""").getString("response"))
         assertEquals(2, viaProvider.getInt("id"))
         assertEquals("BAD_REQUEST", HubLink.tool(true, "").getString("error"))
+        // With «Redireccionar a Hub» on, Lucía may too.
+        McpMode.allowLocal(false); McpMode.redirect(true)
+        assertTrue(McpMode.local("""{"jsonrpc":"2.0","id":3,"method":"ping"}""") != null)
+        McpMode.redirect(false)
         McpMode.relayUrl = relay                                          // as the other tests expect
     }
 }

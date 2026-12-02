@@ -3,11 +3,9 @@ package com.zirakusa.calculadora.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PictureInPictureAlt
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,26 +17,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.R
 
-/** Floating window · (history, currency, units) on top; the display; the keypad (with the scientific rows when on). */
-@Composable fun CalculatorScreen(state: CalculatorState, onFloat: () -> Unit, onCurrency: () -> Unit, onUnits: () -> Unit, onSettings: () -> Unit = {}) {
+/**
+ * Top: ☰ (the side menu) on the left; history and the floating window (PiP) on the right. Then the display and the keypad
+ * (with the scientific rows when on). [quick]: shortcuts shown by a long press on Σ.
+ */
+@Composable fun CalculatorScreen(state: CalculatorState, onFloat: () -> Unit, onMenu: () -> Unit,
+    quick: List<Pair<String, () -> Unit>> = emptyList()) {
     var showHistory by remember { mutableStateOf(false) }
     val spoken = Key.entries.associateWith { describe(it) }
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Round(Icons.Outlined.PictureInPictureAlt, R.string.floating, onClick = onFloat)
-            Spacer(Modifier.width(8.dp))
-            Round(Icons.Outlined.Settings, R.string.settings, onClick = onSettings)
+            Round(Icons.Outlined.Menu, R.string.menu, onClick = onMenu)
             Spacer(Modifier.weight(1f))
             PillButtons(Triple(Icons.Outlined.History, R.string.history, showHistory to { showHistory = !showHistory; state.reloadHistory() }),
-                Triple(Icons.Outlined.CurrencyExchange, R.string.currency, false to onCurrency),
-                Triple(Icons.Outlined.Straighten, R.string.units, false to onUnits))
+                Triple(Icons.Outlined.PictureInPictureAlt, R.string.floating, false to onFloat))
         }
         Display(state, Modifier.fillMaxWidth().weight(if (showHistory) .5f else 1f))
         if (showHistory) HistoryPanel(state, spoken::getValue, Modifier.weight(1.4f)) { showHistory = false }
         else {
             if (state.scientific) Keypad(Key.EXTRA + Key.BASIC, state::press, spoken::getValue, Modifier.fillMaxWidth().fillMaxHeight(.8f),
-                gap = 8, small = true, round = false)
-            else Keypad(Key.BASIC, state::press, spoken::getValue, Modifier.fillMaxWidth())
+                gap = 8, small = true, round = false, quick = quick)
+            else Keypad(Key.BASIC, state::press, spoken::getValue, Modifier.fillMaxWidth(), quick = quick)
         }
     }
 }

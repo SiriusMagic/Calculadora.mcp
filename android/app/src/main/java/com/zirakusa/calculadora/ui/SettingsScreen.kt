@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.IconCard
 import com.zirakusa.calculadora.R
 
-/** Ajustes: the app's icon. The Modo MCP is turned on from Arka, so it only says so. */
+/** Menú › Ajustes: the app's icon. (The Modo MCP has its own entry in the menu.) */
 @Composable fun SettingsScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -25,6 +25,5 @@ import com.zirakusa.calculadora.R
             Text(stringResource(R.string.settings), Modifier.padding(start = 16.dp), fontSize = 22.sp)
         }
         IconCard(CalcColors.Chip, CalcColors.Text, CalcColors.Muted, CalcColors.Accent)
-        Text(stringResource(R.string.mcp_by_arka), color = CalcColors.Muted, fontSize = 13.sp)
     }
 }

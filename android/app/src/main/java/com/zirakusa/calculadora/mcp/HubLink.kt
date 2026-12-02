@@ -8,27 +8,30 @@ import android.net.Uri
 import android.os.Bundle
 
 /**
- * How Arka runs this app's Modo MCP. Two locks: Android's signature permission on [HubLinkProvider] and the caller's
- * signature checked again here. «link» gives the hub link (only with the public link on), «connect» / «disconnect» turn
- * it on or off (Arka's «Activar MCP», the user's tap there is the consent), «status» says how it is, and «tool» runs one
- * JSON-RPC request on the phone for Lucía (Arka's «Permitir MCP local» decides whether she asks).
+ * How Arka reaches this app's Modo MCP, as in Stone. Locks, all required: Android's signature permission on
+ * [HubLinkProvider], the caller's signature checked again here, and the switches in Menú › Modo MCP. «link» gives the hub
+ * link (only with «Redireccionar a Hub» on), «connect» / «disconnect» turn «Redireccionar a Hub» on or off (Arka's
+ * «Activar MCP»; the user's tap there is the consent), «status» says how it is, and «tool» runs one JSON-RPC request on
+ * the phone for Lucía, only with «Permitir MCP local» (or the redirect) on.
  */
 object HubLink {
     fun answer(sameDeveloper: Boolean): Bundle = when {
         !sameDeveloper -> error("NOT_SAME_DEVELOPER", "Solo apps firmadas por el mismo desarrollador que la Calculadora.")
-        !McpMode.remote -> error("REDIRECT_OFF", "Activa el Modo MCP de la Calculadora en Arka › MCP.")
+        !McpMode.hubRedirect -> error("REDIRECT_OFF", "Activa «Redireccionar a Hub» en la Calculadora › Modo MCP o en Arka › MCP.")
         McpMode.relayUrl.isBlank() -> error("NO_RELAY", "Esta versión de la Calculadora no tiene enlace público (relay).")
         else -> Bundle().apply { putString("link", McpMode.hubLink()) }
     }
-    fun connect(sameDeveloper: Boolean): Bundle { if (sameDeveloper) McpMode.turnRemote(true); return answer(sameDeveloper) }
+    fun connect(sameDeveloper: Boolean): Bundle { if (sameDeveloper && !McpMode.hubRedirect) McpMode.redirect(true); return answer(sameDeveloper) }
     fun disconnect(sameDeveloper: Boolean): Bundle =
-        if (!sameDeveloper) answer(false) else { McpMode.turnRemote(false); status(true) }
+        if (!sameDeveloper) answer(false) else { if (McpMode.hubRedirect) McpMode.redirect(false); status(true) }
     fun status(sameDeveloper: Boolean): Bundle = if (!sameDeveloper) answer(false) else Bundle().apply {
-        putBoolean("remote", McpMode.remote); putString("state", McpMode.state.name)
+        putBoolean("remote", McpMode.hubRedirect); putBoolean("enabled", McpMode.enabled)
+        putBoolean("localMcp", McpMode.localMcp); putString("state", McpMode.state.name)
     }
 
     fun tool(sameDeveloper: Boolean, request: String?): Bundle = when {
         !sameDeveloper -> answer(false)
+        !McpMode.localMcp && !McpMode.hubRedirect -> error("LOCAL_MCP_OFF", "Activa «Permitir MCP local» en la Calculadora › Modo MCP.")
         request.isNullOrBlank() -> error("BAD_REQUEST", "Falta la petición.")
         else -> McpMode.local(request)?.let { r -> Bundle().apply { putString("response", r) } } ?: error("NOT_READY", "La app aún no está lista.")
     }
@@ -36,7 +39,7 @@ object HubLink {
     private fun error(code: String, message: String) = Bundle().apply { putString("error", code); putString("message", message) }
 }
 
-/** The hub token of versions before Arka took over («Redireccionar a Hub»): kept, so the hub's link keeps working. */
+/** The hub token of versions before 0.6 (kept in the token list): kept, so the hub's link keeps working. */
 internal object Legacy {
     fun redirectSecret(tokens: String): String? = runCatching {
         val array = org.json.JSONArray(tokens)
