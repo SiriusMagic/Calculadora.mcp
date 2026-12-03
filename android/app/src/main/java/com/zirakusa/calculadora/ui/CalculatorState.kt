@@ -26,6 +26,13 @@ enum class Key(val label: String, val text: String = label) {
         val OPERATORS = setOf(DIVIDE, TIMES, MINUS, PLUS)
         val BASIC = entries.subList(0, 20).chunked(4)
         val EXTRA = entries.subList(20, entries.size).chunked(4)
+        /** Turned sideways: the scientific keys on the left, the basic ones on the right, 4 rows of 8 (all 32 keys). */
+        val LANDSCAPE = listOf(
+            listOf(SIN, COS, TAN, SEVEN, EIGHT, NINE, DIVIDE, CLEAR),
+            listOf(LN, LOG, FACTORIAL, FOUR, FIVE, SIX, TIMES, BACK),
+            listOf(PI, E, SQRT, ONE, TWO, THREE, MINUS, PERCENT),
+            listOf(PARENS, POWER, SQUARE, SCIENTIFIC, ZERO, DOT, PLUS, EQUALS),
+        )
     }
 }
 

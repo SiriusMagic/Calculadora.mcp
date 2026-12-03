@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -82,6 +83,20 @@ class ScreenshotsTest {
         compose.onNodeWithContentDescription("Historial").performClick()
         compose.onNodeWithText("720+100").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-history.png")
+    }
+
+    /** Sideways it is always scientific: every key fits on the screen, as on the phone's own calculator. */
+    @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
+    @Test fun landscapeIsScientific() {
+        val state = CalculatorState(store)
+        compose.setContent { CalcTheme { CalculatorScreen(state, {}, {}) } }
+        assertEquals(false, state.scientific)
+        listOf("sin", "π", "7", "=").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        listOf("2", "×", "π").forEach { compose.onNodeWithText(it).performClick() }
+        compose.waitForIdle()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-landscape.png")
+        assertEquals("2×π", state.expression)
+        compose.onNodeWithText("= 6,28", substring = true).assertExists()
     }
 
     @Test fun unitConverter() {
