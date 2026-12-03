@@ -1,3 +1,9 @@
+# Sin publicar
+
+- **Científica al girar el teléfono:** en horizontal, las funciones (sin, cos, tan, ln, log, x!, π, e, √, ( ), xʸ, x²) a la
+  izquierda y el teclado básico a la derecha, en 4 filas que caben enteras en la pantalla. En vertical sigue igual
+  (Σ cambia a científica).
+
 # Calculadora 0.9.0
 
 - **Ajustes de Stone, compartidos por toda la familia** (módulo `familia`, el mismo código en todas las apps): Ajustes
