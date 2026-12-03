@@ -7,3 +7,4 @@
 - Cada versión: sube `versionCode` y `versionName`, copia el APK a `android/Calculadora-<versión>.apk` (borra el
   anterior) y anótalo en `CHANGELOG.md`.
 - Firma: la de depuración del entorno, igual que Stone y Gateway Hub.
+- Cada función nueva llega con **su herramienta MCP y su intención en Arka** (o el motivo de no tenerla), y se anota en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py`).
