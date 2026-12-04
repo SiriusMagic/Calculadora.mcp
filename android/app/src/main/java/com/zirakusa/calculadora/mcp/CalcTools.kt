@@ -1,6 +1,9 @@
 package com.zirakusa.calculadora.mcp
 
 import com.zirakusa.calculadora.data.Entry
+import com.zirakusa.calculadora.engine.CableMeasurement
+import com.zirakusa.calculadora.engine.CableProfile
+import com.zirakusa.calculadora.engine.CableWeight
 import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.Calculator
 import com.zirakusa.calculadora.engine.Category
@@ -11,6 +14,7 @@ import com.zirakusa.calculadora.engine.Phase
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.engine.Units
 import com.zirakusa.calculadora.engine.VoltageDrop
+import com.zirakusa.calculadora.engine.WeightUnit
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -24,6 +28,10 @@ interface CalcData {
     suspend fun rates(fresh: Boolean): Rates?
     /** Writes [expression] on the calculator's screen; with [equals] presses «=» (saved in the history like a user's). */
     fun type(expression: String, equals: Boolean): String?
+    /** Metros de cable por peso: the saved cables, saving one (same brand and model replaces it) and the measurements. */
+    fun cableProfiles(): List<CableProfile>
+    fun saveCableProfile(profile: CableProfile)
+    fun cableHistory(): List<CableMeasurement>
 }
 
 /** An expected failure the AI can read (structuredContent.error.code), never a crash. */
@@ -83,6 +91,24 @@ object CalcTools {
                     .put("description", "Preset: red 1.8 V, green/yellow 2.1 V, white/blue 3.2 V"),
                 "current_ma" to num("LED current in mA (default 20)"),
                 required = listOf("supply_v"))),
+        Tool("calc_cable_meters", "Profesiones › Electricidad: how many metres of cable a roll has from its weight: " +
+            "(weight − tare) ÷ weight per metre. Use a saved cable (brand, optional model; see calc_cable_profiles) or give per_meter.", false,
+            schema("weight" to num("The roll's total weight"), "tare" to num("Optional weight of the empty spool (default 0)"),
+                "brand" to str("A saved cable's brand, e.g. Incablable"), "model" to str("Optional model or gauge of that brand"),
+                "per_meter" to num("Weight of one metre, if no saved cable is used"),
+                "unit" to JSONObject().put("type", "string").put("enum", JSONArray(WeightUnit.entries.map { it.key }))
+                    .put("description", "Unit of weight and tare: lb or kg (default: the saved cable's, or lb)"),
+                required = listOf("weight"))),
+        Tool("calc_cable_profiles", "The saved cables (brand, model/gauge, weight per metre and unit) for calc_cable_meters.", false, schema()),
+        Tool("calc_cable_history", "The saved cable measurements, newest first: date, cable, weight, tare and metres.", false,
+            schema("query" to str("Only this brand or model"), "limit" to JSONObject().put("type", "integer").put("minimum", 1).put("maximum", 100))),
+        Tool("calc_cable_profile_save", "Save a cable (brand and model/gauge) with its weight per metre, or calibrate it from a sample: " +
+            "sample_m metres weigh sample_weight. The same brand and model is replaced.", true,
+            schema("brand" to str("Brand, e.g. Incablable"), "model" to str("Optional model or gauge, e.g. 12 AWG"),
+                "per_meter" to num("Weight of one metre"), "sample_m" to num("Calibration: metres of the sample"),
+                "sample_weight" to num("Calibration: what the sample weighs"),
+                "unit" to JSONObject().put("type", "string").put("enum", JSONArray(WeightUnit.entries.map { it.key })).put("description", "lb (default) or kg"),
+                required = listOf("brand"))),
         Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history).",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
         Tool("calc_history_clear", "Erase the calculator's history.", true, schema()),
@@ -156,6 +182,32 @@ object CalcTools {
                     .put("power_w", VoltageDrop.format(r.watts, 3, comma = false)).put("rating_w", r.wattage.key)
                     .put("led_v", VoltageDrop.format(led, 2, comma = false))
             }
+            "calc_cable_meters" -> cableMeters(args, data)
+            "calc_cable_profiles" -> JSONObject().put("cables", JSONArray(data.cableProfiles().map(::profileJson)))
+            "calc_cable_history" -> {
+                val query = args.optString("query").trim()
+                val found = data.cableHistory().filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
+                JSONObject().put("total", found.size).put("measurements", JSONArray(found.take(args.optInt("limit", 20).coerceIn(1, 100)).map {
+                    JSONObject().put("at", Instant.ofEpochMilli(it.at).toString()).put("brand", it.brand).put("model", it.model)
+                        .put("weight", fmt(it.total)).put("tare", fmt(it.tare)).put("unit", it.unit.key)
+                        .put("per_meter", fmt(it.perMeter, 6)).put("meters", fmt(it.meters))
+                }))
+            }
+            "calc_cable_profile_save" -> {
+                val unit = unit(args) ?: WeightUnit.LB
+                val perMeter = cable {
+                    when {
+                        args.has("per_meter") -> n(args, "per_meter").toDouble()
+                        args.has("sample_m") || args.has("sample_weight") -> CableWeight.calibrate(n(args, "sample_m").toDouble(), n(args, "sample_weight").toDouble())
+                        else -> throw bad("per_meter, or sample_m and sample_weight, is required.")
+                    }
+                }
+                val brand = args.optString("brand"); val model = args.optString("model")
+                val old = CableWeight.find(data.cableProfiles(), brand, model.ifBlank { null }).takeIf { it?.model.equals(model.trim(), true) }
+                val profile = cable { CableWeight.profile(old?.id ?: "c" + System.nanoTime().toString(36), brand, model, perMeter, unit) }
+                data.saveCableProfile(profile)
+                JSONObject().put("saved", true).put("cable", profileJson(profile))
+            }
             "calc_type" -> {
                 val text = args.optString("expression").trim().take(Calculator.MAX_LENGTH)
                 if (text.isEmpty() || !text.all { it.isDigit() || it in ALLOWED }) throw bad("Only numbers and calculator symbols can be typed.")
@@ -164,6 +216,28 @@ object CalcTools {
             else -> { data.clearHistory(); JSONObject().put("cleared", true) } // calc_history_clear
         }
     }
+
+    private fun cableMeters(args: JSONObject, data: CalcData): JSONObject {
+        val given = unit(args)
+        val profile = if (args.has("brand")) CableWeight.find(data.cableProfiles(), args.optString("brand"), args.optString("model").ifBlank { null })
+            ?: throw ToolFailure("UNKNOWN_CABLE", "No saved cable «${args.optString("brand").take(40)}» (see calc_cable_profiles).") else null
+        val unit = given ?: profile?.unit ?: WeightUnit.LB
+        // The saved weight per metre, in the unit of the weight given.
+        val perMeter = profile?.let { it.perMeter * it.unit.kg / unit.kg }
+            ?: if (args.has("per_meter")) n(args, "per_meter").toDouble() else throw bad("brand or per_meter is required.")
+        val tare = if (args.has("tare")) n(args, "tare").toDouble() else 0.0
+        val weight = n(args, "weight").toDouble()
+        val meters = cable { CableWeight.meters(weight, tare, perMeter) }
+        return JSONObject().put("meters", fmt(meters)).put("weight", fmt(weight)).put("tare", fmt(tare)).put("unit", unit.key)
+            .put("per_meter", fmt(perMeter, 6)).put("cable", profile?.let(::profileJson) ?: JSONObject.NULL)
+    }
+
+    private fun profileJson(p: CableProfile) = JSONObject().put("brand", p.brand).put("model", p.model)
+        .put("per_meter", fmt(p.perMeter, 6)).put("unit", p.unit.key)
+    private fun fmt(x: Double, decimals: Int = 2) = VoltageDrop.format(x, decimals, comma = false)
+    private fun unit(args: JSONObject): WeightUnit? = if (!args.has("unit")) null
+        else WeightUnit.of(args.optString("unit")) ?: throw bad("unit is lb or kg.")
+    private inline fun <T> cable(block: () -> T): T = try { block() } catch (e: CalcError) { throw ToolFailure(e.code, e.message ?: e.code) }
 
     private const val ALLOWED = "+-−*×/÷%^!√().,πe sincotalgq"
 

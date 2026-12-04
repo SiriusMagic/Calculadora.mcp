@@ -26,6 +26,8 @@ import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropState
 import com.zirakusa.calculadora.ui.pro.LedResistorScreen
+import com.zirakusa.calculadora.ui.pro.CableWeightScreen
+import com.zirakusa.calculadora.ui.pro.CableWeightState
 import com.zirakusa.calculadora.ui.pro.LedResistorState
 import com.zirakusa.calculadora.ui.pro.ProTool
 import com.zirakusa.calculadora.ui.pro.ProfessionsScreen
@@ -152,6 +154,25 @@ class ScreenshotsTest {
         compose.onNodeWithText("5 Ω").assertExists()
         state.led = null; state.customLed = "3,6"
         compose.onNodeWithText("El voltaje del LED debe ser menor que el de la fuente.").assertExists()
+    }
+
+    @Test fun cableWeight() {
+        val store = com.zirakusa.calculadora.data.CableStore.Memory()
+        val state = CableWeightState(store) { 1_764_000_000_000 }
+        compose.setContent { CalcTheme { CableWeightScreen(state) {} } }
+        compose.onNodeWithText("Guarda primero un cable con su peso por metro.").assertExists()
+        // Quick calibration: 1 m of «Incablable» weighs 1 lb.
+        state.brand = "Incablable"; state.model = "12 AWG"
+        compose.onNodeWithText("Calibración rápida").performClick()
+        state.sampleWeight = "1"
+        compose.onNodeWithText("Peso por metro: 1 lb/m").assertExists()
+        compose.onNodeWithText("Guardar cable").performClick()
+        state.weight = "8"; state.tare = "0,5"
+        compose.onNodeWithText("7,5 m").assertExists()
+        compose.onNodeWithText("Guardar en el historial").performClick()
+        compose.onNodeWithText("7,5 m · Incablable · 12 AWG").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-cable-weight.png")
+        assertEquals(1, store.h.size)
     }
 
     @Test fun settingsSearchAndLook() {

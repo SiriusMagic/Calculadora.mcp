@@ -59,6 +59,12 @@ import com.zirakusa.calculadora.ui.Round
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CalcColors.Accent, cursorColor = CalcColors.Accent))
 
+/** A short text field (a brand, a model). */
+@Composable internal fun ProText(value: String, onChange: (String) -> Unit, placeholder: Int, modifier: Modifier = Modifier) =
+    OutlinedTextField(value, { onChange(it.replace("\n", "").take(40)) }, modifier.fillMaxWidth(), singleLine = true,
+        placeholder = { Text(stringResource(placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CalcColors.Accent, cursorColor = CalcColors.Accent))
+
 /** A choice chip in the accent colour. */
 @Composable internal fun ProPick(on: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
     FilterChip(on, onClick, { Text(label, Modifier.fillMaxWidth(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) },
