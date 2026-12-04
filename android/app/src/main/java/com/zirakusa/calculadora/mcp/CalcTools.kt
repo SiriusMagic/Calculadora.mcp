@@ -39,8 +39,7 @@ class ToolFailure(val code: String, message: String) : Exception(message)
 
 /**
  * The calculator's MCP tools. Every calculation goes through engine/Calculator (never eval): the simple operations
- * build an expression only from validated numbers. READ tokens calculate, convert and read the history; WRITE tokens
- * can also type on the screen and clear the history.
+ * build an expression only from validated numbers. [Tool.write]: the tool changes something (Arka asks before using it).
  */
 object CalcTools {
     class Tool(val name: String, val description: String, val write: Boolean, val schema: JSONObject)
@@ -114,11 +113,8 @@ object CalcTools {
         Tool("calc_history_clear", "Erase the calculator's history.", true, schema()),
     )
 
-    fun available(access: Access) = all.filter { !it.write || access == Access.WRITE }
-
-    suspend fun call(name: String, args: JSONObject, access: Access, data: CalcData): JSONObject {
-        val tool = all.firstOrNull { it.name == name } ?: throw ToolFailure("UNKNOWN_TOOL", "No tool called $name.")
-        if (tool.write && access != Access.WRITE) throw ToolFailure("READ_ONLY", "This token is read-only.")
+    suspend fun call(name: String, args: JSONObject, data: CalcData): JSONObject {
+        if (all.none { it.name == name }) throw ToolFailure("UNKNOWN_TOOL", "No tool called $name.")
         return when (name) {
             "calc_evaluate" -> solve(args.optString("expression").take(Calculator.MAX_LENGTH).ifBlank { throw bad("expression is required.") })
             "calc_add" -> solve(list(args).joinToString("+") { wrap(it) })

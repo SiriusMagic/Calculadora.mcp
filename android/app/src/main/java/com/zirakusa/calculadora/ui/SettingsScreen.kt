@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.IconCard
 import com.zirakusa.calculadora.R
-import com.zirakusa.calculadora.mcp.McpMode
+import com.zirakusa.familia.hub.HubIpc
 import com.zirakusa.familia.SettingsSearch
 import com.zirakusa.familia.ui.FamiliaMcp
 import com.zirakusa.familia.ui.FamiliaPage
@@ -35,10 +35,10 @@ import com.zirakusa.familia.ui.familiaSections
 /**
  * Menú › Ajustes: a search bar on top («Buscar un ajuste…», with a clear button) that filters as you type; then the
  * calculator's own General › Historial and the family's settings, as in Stone (module `familia`): Temas y
- * personalización, Pantalla inmersiva, Idioma, Modo MCP (the calculator's own page), Opiniones y sugerencias and Sobre
+ * personalización, Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias and Sobre
  * Calculadora. A shared page opens over the list; back returns to it.
  */
-@Composable fun SettingsScreen(historyCount: Int, onClearHistory: () -> Unit, onMcp: () -> Unit, onBack: () -> Unit) {
+@Composable fun SettingsScreen(historyCount: Int, onClearHistory: () -> Unit, onBack: () -> Unit) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) {
@@ -49,8 +49,8 @@ import com.zirakusa.familia.ui.familiaSections
         return
     }
     var query by rememberSaveable { mutableStateOf("") }
-    val on = McpMode.active || McpMode.localMcp
-    val sections = familiaSections({ page = it }, FamiliaMcp(on, stringResource(if (on) R.string.mcp_active else R.string.menu_off), onMcp))
+    val on = HubIpc.enabled
+    val sections = familiaSections({ page = it }, FamiliaMcp(on, stringResource(if (on) R.string.mcp_active else R.string.menu_off), ipc = true) { page = FamiliaPage.HUB })
     val historyTitle = stringResource(R.string.history)
     val general = stringResource(R.string.settings_section_general)
     val showHistory = SettingsSearch.matches(query, historyTitle, stringResource(R.string.kw_history), general)

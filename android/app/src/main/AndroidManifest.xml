@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Exchange rates (one fixed address, see data/RatesSource.kt) and Modo MCP through the relay, when turned on. -->
+    <!-- Only the exchange rates (one fixed address, see data/RatesSource.kt). The tools reach Arka over IPC, never the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Floating window over other apps, kept alive by a foreground service while it is open. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -13,7 +13,7 @@
     <permission android:name="com.zirakusa.family.permission.ACT" android:protectionLevel="signature"
         android:label="@string/act_permission" />
     <uses-permission android:name="com.zirakusa.family.permission.ACT" />
-    <!-- «Ir al Hub» (Modo MCP) opens the Gateway Hub app (Arka), if it is installed; Notas receives measurements. -->
+    <!-- «Ir al Hub» opens the Gateway Hub app (Arka), if it is installed; Notas receives measurements. -->
     <queries>
         <package android:name="com.zirakusa.gatewayhub" />
         <package android:name="com.zirakusa.notas" />

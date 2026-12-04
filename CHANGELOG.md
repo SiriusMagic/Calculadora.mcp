@@ -1,3 +1,16 @@
+# Calculadora 0.12.0
+
+- **Conexión IPC con Gateway Hub** reemplaza al antiguo Modo MCP: Calculadora ya **no tiene enlace público, relay,
+  tokens ni servidor**. Sus herramientas solo llegan a **Arka** por IPC nativo de Android: permiso de firma, comprobación
+  de que quien llama es el paquete oficial de Arka y, desde que Arka abre sesión, cada petición y respuesta firmadas
+  (HMAC-SHA256 con una clave por sesión que vive solo en memoria). Un único interruptor (apagado de fábrica; Arka puede
+  encenderlo con tu toque allí), el indicador de seguridad, «Ir al Hub» y la actividad reciente. Está en el menú y en
+  Ajustes › Sistema (página compartida del módulo `familia`).
+- Arka decide qué herramienta se usa por voz, chat o su puente externo y pregunta antes de lo que cambia algo
+  (`calc_type`, `calc_history_clear`, `calc_cable_profile_save`).
+- **Más ligera:** sin OkHttp ni el código del relay y los tokens (−930 líneas); el APK pasa de 2,12 MB a 1,92 MB.
+- Los enlaces de Modo MCP que hubieras pegado en Claude o ChatGPT dejan de funcionar: ahora se entra por Arka.
+
 # Calculadora 0.11.0
 
 - **Nueva: Metros de cable por peso** (Profesiones › Electricidad): cuántos metros quedan en un rollo según lo que pesa.
