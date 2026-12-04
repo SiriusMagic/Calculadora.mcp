@@ -30,19 +30,21 @@ import com.zirakusa.calculadora.ui.CalcColors
  */
 enum class ProTool(val id: String, val title: Int, val hint: Int) {
     VOLTAGE_DROP("voltage_drop", R.string.pro_voltage_drop, R.string.pro_voltage_drop_hint),
-    LED_RESISTOR("led_resistor", R.string.pro_led, R.string.pro_led_hint);
+    LED_RESISTOR("led_resistor", R.string.pro_led, R.string.pro_led_hint),
+    CABLE_WEIGHT("cable_weight", R.string.pro_cable_weight, R.string.pro_cable_weight_hint);
 
     companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } }
 }
 
 enum class Profession(val title: Int, val icon: ImageVector, val tools: List<ProTool>) {
-    ELECTRICITY(R.string.pro_electricity, Icons.Outlined.ElectricBolt, listOf(ProTool.VOLTAGE_DROP)),
+    ELECTRICITY(R.string.pro_electricity, Icons.Outlined.ElectricBolt, listOf(ProTool.VOLTAGE_DROP, ProTool.CABLE_WEIGHT)),
     ELECTRONICS(R.string.pro_electronics, Icons.Outlined.Memory, listOf(ProTool.LED_RESISTOR)),
 }
 
 @Composable fun ProScreen(tool: ProTool, onBack: () -> Unit) = when (tool) {
     ProTool.VOLTAGE_DROP -> VoltageDropScreen(onBack = onBack)
     ProTool.LED_RESISTOR -> LedResistorScreen(onBack = onBack)
+    ProTool.CABLE_WEIGHT -> CableWeightScreen(onBack = onBack)
 }
 
 /** «Profesiones»: one clean card per trade, side by side, each with its tools. */

@@ -1,3 +1,19 @@
+# Calculadora 0.11.0
+
+- **Nueva: Metros de cable por peso** (Profesiones › Electricidad): cuántos metros quedan en un rollo según lo que pesa.
+  - **Cables guardados** por marca y modelo/calibre (p. ej. «Incablable · 12 AWG»), con su peso por metro en **lb o kg**;
+    se eligen con un toque, se editan o se borran.
+  - **Calibración rápida:** escribe cuántos metros tiene una muestra y cuánto pesa (1 m = 1 lb, o X m = Y lb) y la app
+    calcula y guarda el peso por metro.
+  - **Cálculo al instante:** peso actual del rollo y **tara / peso del carrete** (0 si se deja vacía):
+    metros = (peso total − tara) ÷ peso por metro, con el peso neto.
+  - **Historial de mediciones** (fecha, cable, peso y metros; últimas 100, solo en el teléfono): cada una se **copia** o se
+    **envía a Notas** con un toque (por la bandeja de Notas, misma firma; sin Notas, el menú de compartir de Android).
+  - Para la IA: `calc_cable_meters`, `calc_cable_profiles`, `calc_cable_history` (leen) y `calc_cable_profile_save`
+    (escribe, también calibra con una muestra). En Arka: «cuántos metros hay en 8 libras de cable Incablable»,
+    «qué cables tengo guardados», «historial de mediciones de cable», «guarda el cable Incablable de 1 libra por metro»
+    (pregunta antes). Guardar una medición y enviarla a Notas son solo toques en el teléfono.
+
 # Calculadora 0.10.0
 
 - **Científica al girar el teléfono:** en horizontal, las funciones (sin, cos, tan, ln, log, x!, π, e, √, ( ), xʸ, x²) a la

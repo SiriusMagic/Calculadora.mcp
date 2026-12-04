@@ -9,9 +9,14 @@
     <!-- «Redireccionar a Hub»: only apps signed with the same key (Gateway Hub) get this permission. -->
     <permission android:name="com.zirakusa.gatewayhub.permission.LINK" android:protectionLevel="signature"
         android:label="@string/hub_link_permission" />
-    <!-- «Ir al Hub» (Modo MCP) opens the Gateway Hub app (Arka), if it is installed. -->
+    <!-- Metros de cable por peso › «Enviar a Notas»: Notas' inbox only answers apps with the same signature. -->
+    <permission android:name="com.zirakusa.family.permission.ACT" android:protectionLevel="signature"
+        android:label="@string/act_permission" />
+    <uses-permission android:name="com.zirakusa.family.permission.ACT" />
+    <!-- «Ir al Hub» (Modo MCP) opens the Gateway Hub app (Arka), if it is installed; Notas receives measurements. -->
     <queries>
         <package android:name="com.zirakusa.gatewayhub" />
+        <package android:name="com.zirakusa.notas" />
     </queries>
     <application
         android:allowBackup="false"

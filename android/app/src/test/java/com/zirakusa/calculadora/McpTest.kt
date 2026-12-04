@@ -1,6 +1,10 @@
 package com.zirakusa.calculadora
 
 import com.zirakusa.calculadora.data.Entry
+import com.zirakusa.calculadora.engine.CableMeasurement
+import com.zirakusa.calculadora.engine.CableProfile
+import com.zirakusa.calculadora.engine.CableWeight
+import com.zirakusa.calculadora.engine.WeightUnit
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.mcp.Access
 import com.zirakusa.calculadora.mcp.CalcData
@@ -32,6 +36,10 @@ class McpTest {
         override fun clearHistory() { history = emptyList() }
         override suspend fun rates(fresh: Boolean) = Rates("USD", mapOf("EUR" to BigDecimal("0.9"), "MXN" to BigDecimal("18")), 1_763_596_800)
         override fun type(expression: String, equals: Boolean): String? { typed = expression to equals; return if (equals) "42" else null }
+        var cables = listOf(CableProfile("a", "Incablable", "12 AWG", 1.0, WeightUnit.LB), CableProfile("b", "Cobrex", "", 0.05, WeightUnit.KG))
+        override fun cableProfiles() = cables
+        override fun saveCableProfile(profile: CableProfile) { cables = CableWeight.upsert(cables, profile) }
+        override fun cableHistory() = listOf(CableMeasurement(0, "Incablable", "12 AWG", 8.0, 0.5, WeightUnit.LB, 1.0, 7.5))
     }
     private val reader = Token("r", "Claude", "cal_" + "r".repeat(40), Access.READ, Kind.HUB, "Cuentas")
     private val writer = Token("w", "ChatGPT", "cal_" + "w".repeat(40), Access.WRITE)
@@ -202,5 +210,37 @@ class McpTest {
         assertTrue(McpMode.local("""{"jsonrpc":"2.0","id":3,"method":"ping"}""") != null)
         McpMode.redirect(false)
         McpMode.relayUrl = relay                                          // as the other tests expect
+    }
+
+    /** Profesiones › Electricidad › Metros de cable por peso: list, good calls, bad arguments, «not found» and read-only. */
+    @Test fun cableWeightTools() {
+        val list = rpc(reader, "tools/list").getJSONArray("tools").toString()
+        assertTrue(list.contains("calc_cable_meters")); assertTrue(list.contains("calc_cable_profiles")); assertTrue(list.contains("calc_cable_history"))
+        assertFalse(list.contains("calc_cable_profile_save"))
+        // 8 lb of «Incablable» (1 lb/m) on a 0,5 lb spool: 7,5 m.
+        val r = ok(reader, "calc_cable_meters", JSONObject().put("brand", "incablable").put("weight", 8).put("tare", "0.5"))
+        assertEquals("7.5", r.getString("meters")); assertEquals("lb", r.getString("unit")); assertEquals("12 AWG", r.getJSONObject("cable").getString("model"))
+        // Weight given in kg for a cable saved in kg; and a cable saved in kg weighed in lb (converted).
+        assertEquals("20", ok(reader, "calc_cable_meters", JSONObject().put("brand", "Cobrex").put("weight", 1)).getString("meters"))
+        assertEquals("9.07", ok(reader, "calc_cable_meters", JSONObject().put("brand", "Cobrex").put("weight", 1).put("unit", "lb")).getString("meters"))
+        assertEquals("40", ok(reader, "calc_cable_meters", JSONObject().put("per_meter", 0.25).put("weight", 10)).getString("meters"))
+        assertEquals(2, ok(reader, "calc_cable_profiles", JSONObject()).getJSONArray("cables").length())
+        assertEquals("7.5", ok(reader, "calc_cable_history", JSONObject().put("query", "incab")).getJSONArray("measurements").getJSONObject(0).getString("meters"))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_cable_meters", JSONObject().put("weight", 8)))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_cable_meters", JSONObject().put("brand", "Incablable").put("weight", "ocho")))
+        assertEquals("INVALID_ARGUMENT", code(reader, "calc_cable_meters", JSONObject().put("brand", "Incablable").put("weight", 8).put("unit", "oz")))
+        assertEquals("TARE_ABOVE_WEIGHT", code(reader, "calc_cable_meters", JSONObject().put("brand", "Incablable").put("weight", 8).put("tare", 9)))
+        assertEquals("UNKNOWN_CABLE", code(reader, "calc_cable_meters", JSONObject().put("brand", "Nadie").put("weight", 8)))
+        assertEquals("UNKNOWN_CABLE", code(reader, "calc_cable_meters", JSONObject().put("brand", "Incablable").put("model", "6 AWG").put("weight", 8)))
+        // Saving needs a read-and-write token; calibration: 3 m weigh 1.5 lb → 0.5 lb/m.
+        assertEquals("READ_ONLY", code(reader, "calc_cable_profile_save", JSONObject().put("brand", "Nueva").put("per_meter", 1)))
+        val saved = ok(writer, "calc_cable_profile_save", JSONObject().put("brand", "Nueva").put("model", "14").put("sample_m", 3).put("sample_weight", 1.5))
+        assertEquals("0.5", saved.getJSONObject("cable").getString("per_meter"))
+        assertEquals("16", ok(reader, "calc_cable_meters", JSONObject().put("brand", "Nueva").put("weight", 8)).getString("meters"))
+        ok(writer, "calc_cable_profile_save", JSONObject().put("brand", "nueva").put("model", "14").put("per_meter", 2).put("unit", "kg"))
+        assertEquals(3, data.cables.size); assertEquals(WeightUnit.KG, data.cables.first().unit)
+        assertEquals("INVALID_ARGUMENT", code(writer, "calc_cable_profile_save", JSONObject().put("brand", "Nueva")))
+        assertEquals("INVALID_ARGUMENT", code(writer, "calc_cable_profile_save", JSONObject().put("brand", " ").put("per_meter", 1)))
+        assertEquals("INVALID_ARGUMENT", code(writer, "calc_cable_profile_save", JSONObject().put("brand", "X").put("sample_m", 0).put("sample_weight", 1)))
     }
 }

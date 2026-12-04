@@ -108,6 +108,7 @@ object McpMode {
     private class AppData(private val context: Context) : CalcData {
         private val history = PrefsHistory(context)
         private val rates = RatesSource(context)
+        private val cables = com.zirakusa.calculadora.data.PrefsCableStore(context)
         override fun history(): List<Entry> = history.read()
         override fun clearHistory() { history.write(emptyList()); screen?.let { s -> android.os.Handler(context.mainLooper).post { s.reloadHistory() } } }
         override suspend fun rates(fresh: Boolean): Rates? {
@@ -120,5 +121,9 @@ object McpMode {
             android.os.Handler(context.mainLooper).post(result) // the screen's state lives on the main thread
             return result.get(5, java.util.concurrent.TimeUnit.SECONDS)
         }
+        override fun cableProfiles() = cables.profiles()
+        override fun saveCableProfile(profile: com.zirakusa.calculadora.engine.CableProfile) =
+            cables.saveProfiles(com.zirakusa.calculadora.engine.CableWeight.upsert(cables.profiles(), profile))
+        override fun cableHistory() = cables.history()
     }
 }
