@@ -12,11 +12,8 @@ android {
         applicationId = "com.zirakusa.calculadora"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.11.0"
-        // Modo MCP: the same public relay as Stone (one device id per app). Empty = no MCP over the internet.
-        val relayUrl = (project.findProperty("calcRelayUrl") as String?).orEmpty().trimEnd('/')
-        buildConfigField("String", "RELAY_URL", "\"$relayUrl\"")
+        versionCode = 13
+        versionName = "0.12.0"
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
@@ -55,8 +52,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     // The floating window is drawn by a service (Compose outside an Activity).
     implementation("androidx.lifecycle:lifecycle-service:2.10.0")
-    // Modo MCP: WebSocket to the relay (same library and version as Stone and Luma).
-    implementation("com.squareup.okhttp3:okhttp:5.3.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18")

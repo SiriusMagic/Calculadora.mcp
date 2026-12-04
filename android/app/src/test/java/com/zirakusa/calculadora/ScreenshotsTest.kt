@@ -20,7 +20,6 @@ import com.zirakusa.calculadora.data.HistoryStore
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorScreen
 import com.zirakusa.calculadora.ui.CalculatorState
-import com.zirakusa.calculadora.ui.McpScreen
 import com.zirakusa.calculadora.ui.MenuSheet
 import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropScreen
@@ -44,7 +43,6 @@ import com.zirakusa.familia.MemoryValues
 import com.zirakusa.calculadora.ui.SettingsScreen
 import com.zirakusa.calculadora.ui.ThemeSpec
 import com.zirakusa.calculadora.engine.Gauge
-import com.zirakusa.calculadora.mcp.McpMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -111,7 +109,7 @@ class ScreenshotsTest {
     @Test fun sideMenu() {
         var went = ""
         compose.setContent { CalcTheme { MenuSheet { went = it } } }
-        listOf("Herramientas".uppercase(), "Profesiones".uppercase(), "Electricidad", "Electrónica", "Todas las profesiones", "Modo MCP", "Ajustes",
+        listOf("Herramientas".uppercase(), "Profesiones".uppercase(), "Electricidad", "Electrónica", "Todas las profesiones", "Conexión IPC con Gateway Hub", "Ajustes",
             "Conversor de unidades").forEach {
             compose.onNodeWithText(it).assertExists()
         }
@@ -181,9 +179,9 @@ class ScreenshotsTest {
         var cleared = 0
         val app = FamiliaApp("Calculadora", "0.9.0", "SiriusMagic/calculadora.mcp", "", AppLanguages.codes, letterSize = false)
         compose.setContent { CalcTheme { FamiliaHost(app, FamiliaColors(CalcColors.Background, CalcColors.Chip, CalcColors.Key, CalcColors.Text,
-            CalcColors.Muted, CalcColors.Accent, CalcColors.OnAccent)) { SettingsScreen(3, { cleared++ }, {}) {} } } }
+            CalcColors.Muted, CalcColors.Accent, CalcColors.OnAccent)) { SettingsScreen(3, { cleared++ }) {} } } }
         // Stone's settings, shared by the family, plus the calculator's history.
-        listOf("Buscar un ajuste…", "Historial", "Temas y personalización", "Pantalla inmersiva", "Idioma", "Modo MCP",
+        listOf("Buscar un ajuste…", "Historial", "Temas y personalización", "Pantalla inmersiva", "Idioma", "Conexión IPC con Gateway Hub",
             "Opiniones y sugerencias", "Sobre Calculadora").forEach { compose.onNodeWithText(it).performScrollTo().assertExists() }
         onView(isRoot()).captureRoboImage("build/screenshots/calc-settings.png")
         // The search filters as you type, without minding accents.
@@ -249,10 +247,17 @@ class ScreenshotsTest {
         compose.onNodeWithText("Riesgo crítico").assertExists()
     }
 
-    @Test fun mcpMode() {
-        McpMode.load(org.robolectric.RuntimeEnvironment.getApplication())
-        compose.setContent { CalcTheme { McpScreen({}, {}) {} } }
-        listOf("Activar MCP", "Permitir MCP local", "Redireccionar a Hub").forEach { compose.onNodeWithText(it).assertExists() }
-        onView(isRoot()).captureRoboImage("build/screenshots/calc-mcp.png")
+    /** «Conexión IPC con Gateway Hub» replaces the old Modo MCP: one switch, no tokens, relay or ports. */
+    @Test fun hubConnection() {
+        com.zirakusa.familia.hub.HubIpc.load(org.robolectric.RuntimeEnvironment.getApplication())
+        com.zirakusa.familia.hub.HubIpc.enable(true)
+        val app = FamiliaApp("Calculadora", "0.12.0", "SiriusMagic/calculadora.mcp", "", AppLanguages.codes, letterSize = false)
+        compose.setContent { CalcTheme { FamiliaHost(app, FamiliaColors(CalcColors.Background, CalcColors.Chip, CalcColors.Key, CalcColors.Text,
+            CalcColors.Muted, CalcColors.Accent, CalcColors.OnAccent)) {
+            com.zirakusa.familia.ui.FamiliaPageScreen(com.zirakusa.familia.ui.FamiliaPage.HUB, {}) {}
+        } } }
+        listOf("Conexión IPC con Gateway Hub", "Firma verificada · Canal IPC autenticado", "Ir al Hub").forEach { compose.onAllNodesWithText(it).onFirst().assertExists() }
+        listOf("Activar MCP", "Permitir MCP local", "Redireccionar a Hub").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-hub.png")
     }
 }

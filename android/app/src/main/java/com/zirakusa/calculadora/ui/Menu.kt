@@ -21,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.R
-import com.zirakusa.calculadora.mcp.McpMode
+import com.zirakusa.familia.hub.HubIpc
 import com.zirakusa.calculadora.ui.pro.Profession
 import com.zirakusa.calculadora.ui.pro.ProTool
 
@@ -63,8 +63,8 @@ object Route {
                 }
             }
             HorizontalDivider(Modifier.padding(vertical = 12.dp), color = CalcColors.Operator)
-            val on = McpMode.active || McpMode.localMcp
-            NavigationDrawerItem(label = { Text(stringResource(R.string.mcp_title)) }, selected = false, onClick = { onGo(Route.MCP) },
+            val on = HubIpc.enabled
+            NavigationDrawerItem(label = { Text(stringResource(com.zirakusa.familia.R.string.familia_hub)) }, selected = false, onClick = { onGo(Route.MCP) },
                 icon = { Icon(Icons.Outlined.Hub, null) },
                 badge = { Text(stringResource(if (on) R.string.mcp_active else R.string.menu_off), color = if (on) CalcColors.Accent else CalcColors.Muted, fontSize = 12.sp) },
                 colors = itemColors())
