@@ -195,12 +195,18 @@
     <string name="cw_note_title">Cable: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPeso: %3$s − tara %4$s\nPeso por metro: %5$s\nMetros: %6$s</string>
     <string name="cw_note">Calibra pesando una muestra conocida (p. ej. 1 m): el peso por metro cambia entre marcas y calibres.</string>
-    <string name="cw_weight_from_meters">Peso por metros (catálogo)</string>
-    <string name="cw_gauge">Calibre (N°)</string>
-    <string name="cw_meters_input">Metros de cable</string>
-    <string name="cw_meters_hint">Ej. 50</string>
     <string name="cw_weight_result">Peso del cable</string>
     <string name="cw_weight_formula">Peso = (Libras / 100 m) ÷ 100 × metros</string>
-    <string name="cw_catalog_note">Pesos del fabricante por 100 m. El peso real puede variar.</string>
+    <string name="cw_select_cable">Selecciona un cable</string>
+    <string name="cw_per_meter_info">Peso por metro: %1$s %2$s/m</string>
+    <string name="cw_roll_section">Peso del rollo</string>
+    <string name="cw_net_derived">Peso neto: %1$s %2$s</string>
+    <string name="cw_tare_exceeds">La tara supera el peso bruto</string>
+    <string name="cw_manage">Administrar cables</string>
+    <string name="cw_my_cables">Mis cables</string>
+    <string name="cw_catalog_pick">Catálogo</string>
+    <string name="cw_swap">Intercambiar dirección</string>
+    <string name="cw_meters_result">Metros de cable</string>
+    <string name="cw_direct_meters_hint">Ej. 50</string>
     <string name="act_permission">Acciones de la familia</string>
 </resources>

@@ -12,6 +12,28 @@ import com.zirakusa.calculadora.engine.KnownCable
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.engine.WeightUnit
 
+/** Which field drives the bidirectional calculator. */
+enum class CalcDirection { WEIGHT_TO_METERS, METERS_TO_WEIGHT }
+
+/** A cable selected from either saved profiles or the built-in catalog. */
+sealed class CableSource {
+    data class Saved(val profile: CableProfile) : CableSource()
+    data class Catalog(val cable: KnownCable) : CableSource()
+
+    val displayName: String get() = when (this) {
+        is Saved -> profile.name
+        is Catalog -> "${cable.brand} · N.° ${cable.gauge}"
+    }
+    val perMeter: Double get() = when (this) {
+        is Saved -> profile.perMeter
+        is Catalog -> cable.perMeter
+    }
+    val unitSymbol: String get() = when (this) {
+        is Saved -> profile.unit.symbol
+        is Catalog -> "lb"
+    }
+}
+
 /**
  * Metros de cable por peso: the saved cables, the one picked, the roll's weight and tare (result live), the cable form
  * (direct weight per metre or «Calibración rápida») and the saved measurements.
@@ -96,6 +118,68 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
         val cable = weightKnown ?: return null
         val m = VoltageDrop.parse(weightMeters) ?: return null
         return runCatching { CableWeight.weightFromMeters(cable, m) }.getOrNull()
+    }
+
+    // ── Nueva calculadora bidireccional ────────────────────────────────────
+    /** Which field is the active input in the new redesigned UI. */
+    var calcDirection by mutableStateOf(CalcDirection.WEIGHT_TO_METERS)
+
+    /** Meters input when the user types meters directly (METERS_TO_WEIGHT mode). */
+    var directMeters by mutableStateOf("")
+
+    /** Unified cable selection for the redesigned UI: saved profile or catalog entry. */
+    private var _cableSource by mutableStateOf<CableSource?>(null)
+    var cableSource: CableSource?
+        get() = _cableSource
+            ?: profiles.firstOrNull()?.let { CableSource.Saved(it) }
+            ?: CableWeight.CATALOG.firstOrNull()?.let { CableSource.Catalog(it) }
+        set(v) {
+            _cableSource = v
+            if (v is CableSource.Saved) selectedId = v.profile.id
+        }
+
+    /** perMeter from the unified selection; null when nothing is selected. */
+    val sourcePerMeter: Double? get() = cableSource?.perMeter
+
+    /** Unit symbol from the unified selection. */
+    val sourceUnit: String get() = cableSource?.unitSymbol ?: "lb"
+
+    /**
+     * Meters from weight/tare using the unified cable source (used by the redesigned UI).
+     * Keeps the old [result] property intact for backward compat.
+     */
+    val metersResult: Result<Double>? get() {
+        val pm = sourcePerMeter ?: return null
+        val w = VoltageDrop.parse(weight) ?: return null
+        val t = if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: return null
+        return calc { CableWeight.meters(w, t, pm) }
+    }
+
+    /** Net weight (weight − tare); null when inputs are missing or invalid. */
+    val netWeight: Double? get() {
+        val w = VoltageDrop.parse(weight) ?: return null
+        val t = if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: return null
+        return if (t < w) w - t else null
+    }
+
+    /** Weight from directMeters using sourcePerMeter (METERS_TO_WEIGHT mode). */
+    val directWeightResult: Double? get() {
+        val pm = sourcePerMeter ?: return null
+        val m = VoltageDrop.parse(directMeters) ?: return null
+        if (m <= 0 || pm <= 0) return null
+        val w = m * pm
+        return if (w <= CableWeight.MAX_WEIGHT) w else null
+    }
+
+    /** Saves the current result (from weight/tare path) using the unified source profile, if any. */
+    fun saveMeasurementNew(): CableMeasurement? {
+        val src = cableSource as? CableSource.Saved ?: return saveMeasurement()
+        val p = src.profile
+        val meters = metersResult?.getOrNull() ?: return null
+        val m = CableMeasurement(now(), p.brand, p.model, VoltageDrop.parse(weight) ?: return null,
+            if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: 0.0, p.unit, p.perMeter, meters)
+        history = (listOf(m) + history).take(CableWeight.MAX_HISTORY).also(store::saveHistory)
+        return m
     }
 
     private inline fun <T> calc(block: () -> T): Result<T> = try { Result.success(block()) } catch (e: CalcError) { Result.failure(e) }

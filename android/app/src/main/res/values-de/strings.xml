@@ -194,12 +194,18 @@
     <string name="cw_note_title">Kabel: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nGewicht: %3$s − Tara %4$s\nGewicht pro Meter: %5$s\nMeter: %6$s</string>
     <string name="cw_note">Kalibriere mit einer bekannten Probe (z. B. 1 m): Das Gewicht pro Meter ändert sich je Marke und Querschnitt.</string>
-    <string name="cw_weight_from_meters">Gewicht nach Metern (Katalog)</string>
-    <string name="cw_gauge">Querschnitt (N°)</string>
-    <string name="cw_meters_input">Kabellänge in Metern</string>
-    <string name="cw_meters_hint">z. B. 50</string>
     <string name="cw_weight_result">Kabelgewicht</string>
     <string name="cw_weight_formula">Gewicht = (Pfund / 100 m) ÷ 100 × Meter</string>
-    <string name="cw_catalog_note">Herstellergewichte pro 100 m. Das tatsächliche Gewicht kann abweichen.</string>
+    <string name="cw_select_cable">Kabel auswählen</string>
+    <string name="cw_per_meter_info">Gewicht pro Meter: %1$s %2$s/m</string>
+    <string name="cw_roll_section">Rollengewicht</string>
+    <string name="cw_net_derived">Nettogewicht: %1$s %2$s</string>
+    <string name="cw_tare_exceeds">Tara übersteigt das Bruttogewicht</string>
+    <string name="cw_manage">Kabel verwalten</string>
+    <string name="cw_my_cables">Meine Kabel</string>
+    <string name="cw_catalog_pick">Katalog</string>
+    <string name="cw_swap">Richtung tauschen</string>
+    <string name="cw_meters_result">Kabelmeter</string>
+    <string name="cw_direct_meters_hint">z. B. 50</string>
     <string name="act_permission">Familienaktionen</string>
 </resources>

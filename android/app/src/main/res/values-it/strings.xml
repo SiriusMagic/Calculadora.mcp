@@ -195,12 +195,18 @@
     <string name="cw_note_title">Cavo: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPeso: %3$s − tara %4$s\nPeso al metro: %5$s\nMetri: %6$s</string>
     <string name="cw_note">Calibra pesando un campione noto (es. 1 m): il peso al metro cambia tra marche e sezioni.</string>
-    <string name="cw_weight_from_meters">Peso dai metri (catalogo)</string>
-    <string name="cw_gauge">Sezione (N°)</string>
-    <string name="cw_meters_input">Metri di cavo</string>
-    <string name="cw_meters_hint">Es. 50</string>
     <string name="cw_weight_result">Peso del cavo</string>
     <string name="cw_weight_formula">Peso = (lb / 100 m) ÷ 100 × metri</string>
-    <string name="cw_catalog_note">Pesi del produttore per 100 m. Il peso reale può variare.</string>
+    <string name="cw_select_cable">Seleziona un cavo</string>
+    <string name="cw_per_meter_info">Peso per metro: %1$s %2$s/m</string>
+    <string name="cw_roll_section">Peso del rotolo</string>
+    <string name="cw_net_derived">Peso netto: %1$s %2$s</string>
+    <string name="cw_tare_exceeds">La tara supera il peso lordo</string>
+    <string name="cw_manage">Gestisci cavi</string>
+    <string name="cw_my_cables">I miei cavi</string>
+    <string name="cw_catalog_pick">Catalogo</string>
+    <string name="cw_swap">Inverti direzione</string>
+    <string name="cw_meters_result">Metri di cavo</string>
+    <string name="cw_direct_meters_hint">Es. 50</string>
     <string name="act_permission">Azioni della famiglia</string>
 </resources>

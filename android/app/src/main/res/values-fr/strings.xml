@@ -195,12 +195,18 @@
     <string name="cw_note_title">Câble : %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPoids : %3$s − tare %4$s\nPoids par mètre : %5$s\nMètres : %6$s</string>
     <string name="cw_note">Étalonnez en pesant un échantillon connu (ex. 1 m) : le poids par mètre varie selon la marque et la section.</string>
-    <string name="cw_weight_from_meters">Poids par mètres (catalogue)</string>
-    <string name="cw_gauge">Section (N°)</string>
-    <string name="cw_meters_input">Mètres de câble</string>
-    <string name="cw_meters_hint">Ex. 50</string>
     <string name="cw_weight_result">Poids du câble</string>
     <string name="cw_weight_formula">Poids = (lb / 100 m) ÷ 100 × mètres</string>
-    <string name="cw_catalog_note">Poids fabricant pour 100 m. Le poids réel peut varier.</string>
+    <string name="cw_select_cable">Sélectionner un câble</string>
+    <string name="cw_per_meter_info">Poids par mètre : %1$s %2$s/m</string>
+    <string name="cw_roll_section">Poids de la bobine</string>
+    <string name="cw_net_derived">Poids net : %1$s %2$s</string>
+    <string name="cw_tare_exceeds">La tare dépasse le poids brut</string>
+    <string name="cw_manage">Gérer les câbles</string>
+    <string name="cw_my_cables">Mes câbles</string>
+    <string name="cw_catalog_pick">Catalogue</string>
+    <string name="cw_swap">Inverser la direction</string>
+    <string name="cw_meters_result">Mètres de câble</string>
+    <string name="cw_direct_meters_hint">Ex. 50</string>
     <string name="act_permission">Actions de la famille</string>
 </resources>
