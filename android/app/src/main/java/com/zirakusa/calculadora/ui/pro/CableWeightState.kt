@@ -8,6 +8,7 @@ import com.zirakusa.calculadora.engine.CableMeasurement
 import com.zirakusa.calculadora.engine.CableProfile
 import com.zirakusa.calculadora.engine.CableWeight
 import com.zirakusa.calculadora.engine.CalcError
+import com.zirakusa.calculadora.engine.KnownCable
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.engine.WeightUnit
 
@@ -84,6 +85,18 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
     }
 
     fun deleteMeasurement(m: CableMeasurement) { history = (history - m).also(store::saveHistory) }
+
+    // ── Peso por metros (catalog) ──────────────────────────────────────────
+    var weightBrand by mutableStateOf(CableWeight.CATALOG_BRANDS.first())
+    var weightGauge by mutableStateOf(CableWeight.CATALOG_GAUGES.last())  // default: 14
+    var weightMeters by mutableStateOf("")
+
+    val weightKnown: KnownCable? get() = CableWeight.findKnown(weightBrand, weightGauge)
+    val weightResult: Double? get() {
+        val cable = weightKnown ?: return null
+        val m = VoltageDrop.parse(weightMeters) ?: return null
+        return runCatching { CableWeight.weightFromMeters(cable, m) }.getOrNull()
+    }
 
     private inline fun <T> calc(block: () -> T): Result<T> = try { Result.success(block()) } catch (e: CalcError) { Result.failure(e) }
 }

@@ -194,5 +194,12 @@
     <string name="cw_note_title">Cable: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nWeight: %3$s − tare %4$s\nWeight per metre: %5$s\nMetres: %6$s</string>
     <string name="cw_note">Calibrate by weighing a known sample (e.g. 1 m): the weight per metre changes between brands and gauges.</string>
+    <string name="cw_weight_from_meters">Weight from metres (catalog)</string>
+    <string name="cw_gauge">Gauge (N°)</string>
+    <string name="cw_meters_input">Metres of cable</string>
+    <string name="cw_meters_hint">E.g. 50</string>
+    <string name="cw_weight_result">Cable weight</string>
+    <string name="cw_weight_formula">Weight = (lb / 100 m) ÷ 100 × metres</string>
+    <string name="cw_catalog_note">Manufacturer weights per 100 m. Actual weight may vary.</string>
     <string name="act_permission">Family actions</string>
 </resources>

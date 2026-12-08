@@ -4,6 +4,7 @@ import com.zirakusa.calculadora.data.CableStore
 import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.CableProfile
 import com.zirakusa.calculadora.engine.CableWeight
+import com.zirakusa.calculadora.engine.KnownCable
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.engine.WeightUnit
 import com.zirakusa.calculadora.ui.pro.CableWeightState
@@ -51,6 +52,35 @@ class CableWeightTest {
         assertEquals(2, replaced.size); assertEquals(2.0, replaced.first().perMeter, 0.0)
         assertEquals(replaced, CableStore.parseProfiles(CableStore.serializeProfiles(replaced)))
         assertEquals(emptyList<CableProfile>(), CableStore.parseProfiles("no es json"))
+    }
+
+    @Test fun catalogAndWeightFromMeters() {
+        // Catalog is complete (8 entries, 2 brands, gauges 8-14).
+        assertEquals(8, CableWeight.CATALOG.size)
+        assertEquals(listOf("Incable", "Conelsa"), CableWeight.CATALOG_BRANDS)
+        assertEquals(listOf(14, 12, 10, 8), CableWeight.CATALOG_GAUGES)
+
+        // Known values from the note (100 m reference).
+        val incable14 = CableWeight.findKnown("Incable", 14)!!
+        assertEquals(9.50, incable14.per100m, 0.0)
+        assertEquals(0.095, incable14.perMeter, 1e-9)
+        val conelsa8 = CableWeight.findKnown("Conelsa", 8)!!
+        assertEquals(19.50, conelsa8.per100m, 0.0)
+
+        // Weight from meters: 100 m must equal per100m.
+        assertEquals(9.50, CableWeight.weightFromMeters(incable14, 100.0), 1e-9)
+        assertEquals(4.75, CableWeight.weightFromMeters(incable14, 50.0), 1e-9)
+        assertEquals("0.95", VoltageDrop.format(CableWeight.weightFromMeters(incable14, 10.0), comma = false))
+
+        // Case-insensitive lookup; unknown brand/gauge returns null.
+        assertEquals(incable14, CableWeight.findKnown("INCABLE", 14))
+        assertEquals(null, CableWeight.findKnown("Incable", 6))
+        assertEquals(null, CableWeight.findKnown("Desconocida", 14))
+
+        // Invalid meters rejected.
+        assertEquals("INVALID_ARGUMENT", assertThrows(com.zirakusa.calculadora.engine.CalcError::class.java) {
+            CableWeight.weightFromMeters(incable14, 0.0)
+        }.code)
     }
 
     @Test fun screenCalibratesSavesAndKeepsMeasurements() {

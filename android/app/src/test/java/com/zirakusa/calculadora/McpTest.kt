@@ -163,4 +163,29 @@ class McpTest {
         assertEquals("INVALID_ARGUMENT", code("calc_cable_profile_save", JSONObject().put("brand", " ").put("per_meter", 1)))
         assertEquals("INVALID_ARGUMENT", code("calc_cable_profile_save", JSONObject().put("brand", "X").put("sample_m", 0).put("sample_weight", 1)))
     }
+
+    /** Profesiones › Electricidad › Peso de cable por metros (catálogo Incable / Conelsa). */
+    @Test fun cableCatalogAndWeightTools() {
+        val list = rpc("tools/list").getJSONArray("tools").toString()
+        assertTrue(list.contains("calc_cable_catalog")); assertTrue(list.contains("calc_cable_weight"))
+        // Catalog: 8 entries, includes Incable and Conelsa.
+        val catalog = ok("calc_cable_catalog", JSONObject()).getJSONArray("catalog")
+        assertEquals(8, catalog.length())
+        val brands = (0 until catalog.length()).map { catalog.getJSONObject(it).getString("brand") }.distinct()
+        assertTrue(brands.containsAll(listOf("Incable", "Conelsa")))
+        // Good call: Incable N°14, 100 m → 9.50 lb.
+        val r = ok("calc_cable_weight", JSONObject().put("brand", "Incable").put("gauge", 14).put("meters", 100))
+        assertEquals("9.5", r.getString("weight_lb"))
+        assertEquals("Incable", r.getString("brand")); assertEquals(14, r.getInt("gauge"))
+        // 50 m → 4.75 lb.
+        assertEquals("4.75", ok("calc_cable_weight", JSONObject().put("brand", "incable").put("gauge", 14).put("meters", 50)).getString("weight_lb"))
+        // Conelsa N°8, 100 m → 19.50 lb.
+        assertEquals("19.5", ok("calc_cable_weight", JSONObject().put("brand", "Conelsa").put("gauge", 8).put("meters", 100)).getString("weight_lb"))
+        // Bad arguments.
+        assertEquals("INVALID_ARGUMENT", code("calc_cable_weight", JSONObject().put("brand", "Incable").put("gauge", 14).put("meters", 0)))
+        assertEquals("INVALID_ARGUMENT", code("calc_cable_weight", JSONObject().put("brand", "Incable").put("gauge", 14).put("meters", "mucho")))
+        // Not found.
+        assertEquals("UNKNOWN_CABLE", code("calc_cable_weight", JSONObject().put("brand", "Otra").put("gauge", 14).put("meters", 50)))
+        assertEquals("UNKNOWN_CABLE", code("calc_cable_weight", JSONObject().put("brand", "Incable").put("gauge", 6).put("meters", 50)))
+    }
 }

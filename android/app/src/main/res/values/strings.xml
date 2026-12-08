@@ -195,5 +195,12 @@
     <string name="cw_note_title">Cable: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPeso: %3$s − tara %4$s\nPeso por metro: %5$s\nMetros: %6$s</string>
     <string name="cw_note">Calibra pesando una muestra conocida (p. ej. 1 m): el peso por metro cambia entre marcas y calibres.</string>
+    <string name="cw_weight_from_meters">Peso por metros (catálogo)</string>
+    <string name="cw_gauge">Calibre (N°)</string>
+    <string name="cw_meters_input">Metros de cable</string>
+    <string name="cw_meters_hint">Ej. 50</string>
+    <string name="cw_weight_result">Peso del cable</string>
+    <string name="cw_weight_formula">Peso = (Libras / 100 m) ÷ 100 × metros</string>
+    <string name="cw_catalog_note">Pesos del fabricante por 100 m. El peso real puede variar.</string>
     <string name="act_permission">Acciones de la familia</string>
 </resources>

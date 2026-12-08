@@ -195,5 +195,12 @@
     <string name="cw_note_title">Cabo: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPeso: %3$s − tara %4$s\nPeso por metro: %5$s\nMetros: %6$s</string>
     <string name="cw_note">Calibre pesando uma amostra conhecida (ex. 1 m): o peso por metro muda entre marcas e bitolas.</string>
+    <string name="cw_weight_from_meters">Peso por metros (catálogo)</string>
+    <string name="cw_gauge">Bitola (N°)</string>
+    <string name="cw_meters_input">Metros de cabo</string>
+    <string name="cw_meters_hint">Ex. 50</string>
+    <string name="cw_weight_result">Peso do cabo</string>
+    <string name="cw_weight_formula">Peso = (lb / 100 m) ÷ 100 × metros</string>
+    <string name="cw_catalog_note">Pesos do fabricante por 100 m. O peso real pode variar.</string>
     <string name="act_permission">Ações da família</string>
 </resources>

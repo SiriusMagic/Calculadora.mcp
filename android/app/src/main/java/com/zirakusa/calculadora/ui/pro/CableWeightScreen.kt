@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.data.PrefsCableStore
+import com.zirakusa.calculadora.engine.CableWeight
 import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.ui.CalcColors
@@ -48,6 +49,42 @@ import com.zirakusa.calculadora.ui.CalcColors
         }
         CableHistory(s)
         Text(stringResource(R.string.cw_note), color = CalcColors.Muted, fontSize = 12.sp)
+        HorizontalDivider(color = CalcColors.Operator, modifier = Modifier.padding(vertical = 8.dp))
+        WeightFromMetersSection(s)
+    }
+}
+
+@Composable private fun WeightFromMetersSection(s: CableWeightState) {
+    ProSection(R.string.cw_weight_from_meters) {
+        ProSection(R.string.cw_cable) {
+            ProChipRow {
+                CableWeight.CATALOG_BRANDS.forEach { b -> ProPick(s.weightBrand == b, b) { s.weightBrand = b } }
+            }
+        }
+        ProSection(R.string.cw_gauge) {
+            ProChipRow {
+                CableWeight.CATALOG_GAUGES.forEach { g -> ProPick(s.weightGauge == g, "N°$g") { s.weightGauge = g } }
+            }
+        }
+        ProSection(R.string.cw_meters_input) {
+            ProField(s.weightMeters, { s.weightMeters = it }, R.string.cw_meters_hint, "m")
+        }
+        val weight = s.weightResult
+        if (weight != null) {
+            ProCard {
+                Text(stringResource(R.string.cw_weight_result), fontSize = 12.sp, color = CalcColors.Muted)
+                Text("${VoltageDrop.format(weight)} lb", fontSize = 34.sp, fontWeight = FontWeight.SemiBold, color = CalcColors.Accent)
+                Text(stringResource(R.string.cw_weight_formula), fontSize = 12.sp, color = CalcColors.Muted)
+                s.weightKnown?.let { c ->
+                    HorizontalDivider(color = CalcColors.Operator)
+                    Row(Modifier.fillMaxWidth()) {
+                        ProFigure(R.string.cw_per_meter_short, "${VoltageDrop.format(c.perMeter, 4)} lb/m", Modifier.weight(1f))
+                        ProFigure(R.string.cw_meters_input, "${VoltageDrop.format(VoltageDrop.parse(s.weightMeters) ?: 0.0)} m", Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.cw_catalog_note), color = CalcColors.Muted, fontSize = 12.sp)
     }
 }
 

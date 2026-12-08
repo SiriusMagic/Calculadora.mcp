@@ -108,6 +108,13 @@ object CalcTools {
                 "sample_weight" to num("Calibration: what the sample weighs"),
                 "unit" to JSONObject().put("type", "string").put("enum", JSONArray(WeightUnit.entries.map { it.key })).put("description", "lb (default) or kg"),
                 required = listOf("brand"))),
+        Tool("calc_cable_catalog", "Profesiones › Electricidad: the built-in cable catalog (Incable and Conelsa, N° 8–14) " +
+            "with the weight per 100 metres in pounds. Use for calc_cable_weight.", false, schema()),
+        Tool("calc_cable_weight", "Profesiones › Electricidad: weight in pounds of a given length of cable from the built-in catalog. " +
+            "brand: Incable or Conelsa. gauge: 8, 10, 12 or 14. meters: the length needed.", false,
+            schema("brand" to str("Incable or Conelsa"), "gauge" to JSONObject().put("type", "integer").put("enum", JSONArray(listOf(8, 10, 12, 14))).put("description", "AWG gauge"),
+                "meters" to num("Length in metres"),
+                required = listOf("brand", "gauge", "meters"))),
         Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history).",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
         Tool("calc_history_clear", "Erase the calculator's history.", true, schema()),
@@ -203,6 +210,20 @@ object CalcTools {
                 val profile = cable { CableWeight.profile(old?.id ?: "c" + System.nanoTime().toString(36), brand, model, perMeter, unit) }
                 data.saveCableProfile(profile)
                 JSONObject().put("saved", true).put("cable", profileJson(profile))
+            }
+            "calc_cable_catalog" -> JSONObject().put("catalog", JSONArray(CableWeight.CATALOG.map {
+                JSONObject().put("brand", it.brand).put("gauge", it.gauge).put("per_100m_lb", fmt(it.per100m)).put("per_meter_lb", fmt(it.perMeter, 4))
+            }))
+            "calc_cable_weight" -> {
+                val brand = args.optString("brand").trim()
+                val gauge = args.opt("gauge").let { (it as? Number)?.toInt() ?: (it as? String)?.trim()?.toIntOrNull() }
+                    ?: throw bad("gauge must be 8, 10, 12 or 14.")
+                val cable = CableWeight.findKnown(brand, gauge)
+                    ?: throw ToolFailure("UNKNOWN_CABLE", "No catalog entry for $brand N°$gauge (see calc_cable_catalog).")
+                val meters = n(args, "meters").toDouble()
+                val weight = cable { CableWeight.weightFromMeters(cable, meters) }
+                JSONObject().put("brand", cable.brand).put("gauge", cable.gauge).put("meters", fmt(meters))
+                    .put("weight_lb", fmt(weight)).put("per_100m_lb", fmt(cable.per100m)).put("per_meter_lb", fmt(cable.perMeter, 4))
             }
             "calc_type" -> {
                 val text = args.optString("expression").trim().take(Calculator.MAX_LENGTH)

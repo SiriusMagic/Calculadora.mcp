@@ -12,6 +12,12 @@ data class CableProfile(val id: String, val brand: String, val model: String, va
     val name: String get() = if (model.isBlank()) brand else "$brand · $model"
 }
 
+/** A known cable from the built-in catalog: [per100m] pounds per 100 metres. */
+data class KnownCable(val brand: String, val gauge: Int, val per100m: Double) {
+    val perMeter: Double get() = per100m / 100.0
+    val label: String get() = "$brand N°$gauge"
+}
+
 /** One saved measurement: the cable, the roll's weight, the tare and the metres it gave. */
 data class CableMeasurement(
     val at: Long, val brand: String, val model: String, val total: Double, val tare: Double, val unit: WeightUnit,
@@ -25,6 +31,32 @@ data class CableMeasurement(
  * metres = (total weight − tare) ÷ weight per metre; quick calibration: weight per metre = sample weight ÷ sample metres.
  */
 object CableWeight {
+    /** Built-in catalog: weight per 100 metres in pounds (from manufacturer data). */
+    val CATALOG = listOf(
+        KnownCable("Incable", 14, 9.50),
+        KnownCable("Incable", 12, 8.00),
+        KnownCable("Incable", 10, 12.50),
+        KnownCable("Incable", 8,  21.00),
+        KnownCable("Conelsa", 14, 5.00),
+        KnownCable("Conelsa", 12, 7.50),
+        KnownCable("Conelsa", 10, 12.00),
+        KnownCable("Conelsa", 8,  19.50),
+    )
+
+    val CATALOG_BRANDS  get() = CATALOG.map { it.brand }.distinct()
+    val CATALOG_GAUGES  get() = CATALOG.map { it.gauge }.distinct().sortedDescending()
+
+    /** The catalog entry for [brand] and [gauge], or null. */
+    fun findKnown(brand: String, gauge: Int): KnownCable? {
+        val b = brand.trim().lowercase()
+        return CATALOG.firstOrNull { it.brand.lowercase() == b && it.gauge == gauge }
+    }
+
+    /** Weight in pounds of [meters] metres of [cable]. */
+    fun weightFromMeters(cable: KnownCable, meters: Double): Double {
+        positive(meters, MAX_METERS, "meters")
+        return cable.perMeter * meters
+    }
     const val MAX_WEIGHT = 100_000.0
     const val MAX_METERS = 1_000_000.0
     const val NAME_MAX = 40

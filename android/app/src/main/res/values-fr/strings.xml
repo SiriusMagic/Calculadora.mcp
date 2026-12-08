@@ -195,5 +195,12 @@
     <string name="cw_note_title">Câble : %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPoids : %3$s − tare %4$s\nPoids par mètre : %5$s\nMètres : %6$s</string>
     <string name="cw_note">Étalonnez en pesant un échantillon connu (ex. 1 m) : le poids par mètre varie selon la marque et la section.</string>
+    <string name="cw_weight_from_meters">Poids par mètres (catalogue)</string>
+    <string name="cw_gauge">Section (N°)</string>
+    <string name="cw_meters_input">Mètres de câble</string>
+    <string name="cw_meters_hint">Ex. 50</string>
+    <string name="cw_weight_result">Poids du câble</string>
+    <string name="cw_weight_formula">Poids = (lb / 100 m) ÷ 100 × mètres</string>
+    <string name="cw_catalog_note">Poids fabricant pour 100 m. Le poids réel peut varier.</string>
     <string name="act_permission">Actions de la famille</string>
 </resources>

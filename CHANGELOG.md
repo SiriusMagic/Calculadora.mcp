@@ -1,3 +1,12 @@
+# Calculadora 0.13.0
+
+- **Peso de cable por metros:** nueva sección «Peso por metros (catálogo)» en Profesiones › Electricidad › Metros de
+  cable por peso. Elige la marca (Incable o Conelsa) y el calibre (N° 8, 10, 12 o 14), escribe los metros que necesitas
+  y la app calcula el peso en libras al instante. Los datos son los pesos del fabricante por 100 m; la fórmula es
+  `peso = (lb / 100 m) ÷ 100 × metros`.
+- Nuevas herramientas MCP: `calc_cable_weight` (peso de x metros de un cable del catálogo) y `calc_cable_catalog`
+  (lista el catálogo de Incable y Conelsa con los pesos por 100 m y por metro).
+
 # Calculadora 0.12.0
 
 - **Conexión IPC con Gateway Hub** reemplaza al antiguo Modo MCP: Calculadora ya **no tiene enlace público, relay,
