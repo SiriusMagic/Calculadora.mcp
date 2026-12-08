@@ -1,3 +1,12 @@
+# Calculadora 0.14.0
+
+- **Rediseño de «Metros de cable por peso»:** interfaz completamente renovada con calculadora bidireccional (metros ↔
+  peso en tiempo real), selector compacto unificado de cables guardados y catálogo, sección de rollo plegable, y botón
+  flotante (FAB) para administrar cables. El formulario de nuevo cable se abre en un bottom sheet adaptado a móvil. Cuando
+  no hay cables guardados, el formulario aparece directamente en la pantalla.
+- **Nueva dirección de cálculo:** intercambia con un botón `⇄` entre *peso → metros* (default, con historial) y *metros
+  → peso* (cálculo del peso de una longitud de cable). Ambas opciones se calcula al instante al cambiar cualquier valor.
+
 # Calculadora 0.13.0
 
 - **Peso de cable por metros:** nueva sección «Peso por metros (catálogo)» en Profesiones › Electricidad › Metros de
