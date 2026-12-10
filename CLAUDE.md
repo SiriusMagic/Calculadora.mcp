@@ -10,5 +10,5 @@
   firmado (módulo `familia` › `hub`, `FAMILIA.md` §3). Cada herramienta nueva lleva su prueba en `McpTest`: lista de
   herramientas, llamada correcta, argumentos malos y «no encontrado».
 - Internet solo para «Actualizar tasa de cambio» (`RatesSource`, una dirección fija, sin datos de la persona).
-- Firma: la de depuración del entorno, igual que el resto de la familia y Gateway Hub.
+- Firma: la de depuración del entorno, igual que el resto de la familia.
 - Cada función nueva llega con **su herramienta MCP y su intención en Arka** (o el motivo de no tenerla), y se anota en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py`).
