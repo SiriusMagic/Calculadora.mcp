@@ -86,7 +86,8 @@ class CableWeightTest {
     @Test fun screenCalibratesSavesAndKeepsMeasurements() {
         val store = CableStore.Memory()
         val s = CableWeightState(store) { 1_000 }
-        assertTrue(s.form)                                                    // no cables yet: the form is open
+        assertFalse(s.form)                                                   // the form lives in the «+» sheet, not on the screen
+        s.newProfile(); assertTrue(s.form)                                    // the sheet opens it
         s.brand = "Incablable"; s.calibrate = true; s.sampleMeters = "2"; s.sampleWeight = "2"
         assertEquals(1.0, s.formPerMeter!!.getOrThrow(), 0.0)
         assertTrue(s.saveProfile()); assertFalse(s.form)
@@ -99,6 +100,6 @@ class CableWeightTest {
         assertEquals(listOf(m), CableStore.parseHistory(CableStore.serializeHistory(store.h)))
         s.tare = "9"; assertEquals("TARE_ABOVE_WEIGHT", (s.result!!.exceptionOrNull() as CalcError).code); assertNull(s.saveMeasurement())
         s.deleteMeasurement(m); assertTrue(store.h.isEmpty())
-        s.deleteProfile(store.p.single().id); assertTrue(s.form); assertNull(s.selected)
+        s.deleteProfile(store.p.single().id); assertFalse(s.form); assertNull(s.selected)
     }
 }

@@ -3,6 +3,8 @@ package com.zirakusa.calculadora
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.data.Entry
 import com.zirakusa.calculadora.data.HistoryStore
 import com.zirakusa.calculadora.ui.CalcTheme
@@ -158,14 +161,19 @@ class ScreenshotsTest {
         val store = com.zirakusa.calculadora.data.CableStore.Memory()
         val state = CableWeightState(store) { 1_764_000_000_000 }
         compose.setContent { CalcTheme { CableWeightScreen(state) {} } }
-        compose.onNodeWithText("Guarda primero un cable con su peso por metro.").assertExists()
-        // Quick calibration: 1 m of «Incablable» weighs 1 lb.
+        compose.onNodeWithText("Guardar cable").assertDoesNotExist()          // no form on the entry screen
+        // The «+» sheet holds the new-cable form. Quick calibration: 1 m of «Incablable» weighs 1 lb.
+        compose.onNodeWithContentDescription(org.robolectric.RuntimeEnvironment.getApplication().getString(R.string.cw_manage)).performClick()
+        compose.waitForIdle()                                                 // the sheet opens a new cable first
         state.brand = "Incablable"; state.model = "12 AWG"
         compose.onNodeWithText("Calibración rápida").performClick()
         state.sampleWeight = "1"
         compose.onNodeWithText("Peso por metro: 1 lb/m").assertExists()
         compose.onNodeWithText("Guardar cable").performClick()
+        compose.waitForIdle()                                                 // the sheet closes; the screen recomposes
+        compose.onNodeWithText("Calibración rápida").assertDoesNotExist()
         state.weight = "8"; state.tare = "0,5"
+        compose.waitForIdle()
         compose.onNodeWithText("7,5 m").assertExists()
         compose.onNodeWithText("Guardar en el historial").performClick()
         compose.onNodeWithText("7,5 m · Incablable · 12 AWG").assertExists()

@@ -27,8 +27,8 @@ import com.zirakusa.calculadora.ui.CalcColors
 import java.text.DateFormat
 import java.util.Date
 
-/** New or edited cable: brand, model/gauge, unit and the weight per metre, typed or from a weighed sample. */
-@Composable internal fun CableForm(s: CableWeightState) = ProCard {
+/** New or edited cable: brand, model/gauge, unit and the weight per metre, typed or from a weighed sample. [onDone] closes its sheet. */
+@Composable internal fun CableForm(s: CableWeightState, onDone: () -> Unit = {}) = ProCard {
     ProSection(R.string.cw_brand) { ProText(s.brand, { s.brand = it }, R.string.cw_brand_hint) }
     ProSection(R.string.cw_model) { ProText(s.model, { s.model = it }, R.string.cw_model_hint) }
     ProSection(R.string.cw_unit) {
@@ -51,8 +51,8 @@ import java.util.Date
         s.calibrate -> Text(stringResource(R.string.cw_calibrated, "${VoltageDrop.format(per.getOrThrow(), 4)} ${s.unit.symbol}/m"), color = CalcColors.Accent)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (s.profiles.isNotEmpty()) OutlinedButton({ s.form = false }, Modifier.weight(1f)) { Text(stringResource(R.string.cw_cancel), color = CalcColors.Text) }
-        Button({ s.saveProfile() }, Modifier.weight(1f), enabled = s.brand.isNotBlank() && per?.isSuccess == true,
+        OutlinedButton({ s.form = false; onDone() }, Modifier.weight(1f)) { Text(stringResource(R.string.cw_cancel), color = CalcColors.Text) }
+        Button({ if (s.saveProfile()) onDone() }, Modifier.weight(1f), enabled = s.brand.isNotBlank() && per?.isSuccess == true,
             colors = ButtonDefaults.buttonColors(containerColor = CalcColors.Accent, contentColor = CalcColors.OnAccent)) { Text(stringResource(R.string.cw_save_cable)) }
     }
 }

@@ -31,11 +31,8 @@ import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.Round
 
 /**
- * Rediseño — Metros de cable por peso.
- * Layout: selector compacto + calculadora bidireccional + sección de rollo +
- * historial. FAB abre el bottom sheet de gestión de cables cuando ya hay perfiles.
- * Cuando no hay perfiles el formulario se muestra en línea para que el test pueda
- * interactuar con él sin abrir ningún sheet.
+ * Metros de cable por peso. Pantalla principal: selector de cable (catálogo y guardados), calculadora bidireccional,
+ * sección de rollo e historial. El «+» flotante abre la hoja para crear cables y administrar los guardados.
  */
 @Composable fun CableWeightScreen(state: CableWeightState? = null, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -46,14 +43,12 @@ import com.zirakusa.calculadora.ui.Round
     Scaffold(
         containerColor = CalcColors.Background,
         floatingActionButton = {
-            if (!s.form) {
-                FloatingActionButton(
-                    onClick = { sheetTab = 0; sheetOpen = true },
-                    containerColor = CalcColors.Accent,
-                    contentColor = CalcColors.OnAccent,
-                    shape = CircleShape,
-                ) { Icon(Icons.Outlined.Add, stringResource(R.string.cw_manage)) }
-            }
+            FloatingActionButton(
+                onClick = { sheetTab = 0; sheetOpen = true },
+                containerColor = CalcColors.Accent,
+                contentColor = CalcColors.OnAccent,
+                shape = CircleShape,
+            ) { Icon(Icons.Outlined.Add, stringResource(R.string.cw_manage)) }
         }
     ) { inner ->
         Column(
@@ -76,21 +71,16 @@ import com.zirakusa.calculadora.ui.Round
                 }
             }
 
-            if (s.form) {
-                // Formulario en línea cuando no hay cables guardados
-                InlineFormCard(s)
-            } else {
-                // Selector compacto
-                CableSelectorCard(s, onManage = { sheetTab = 1; sheetOpen = true })
-                // Calculadora bidireccional
-                BidirectionalCard(s)
-                // Sección de rollo
-                RollSection(s)
-                // Historial
-                CableHistory(s)
-                // Nota
-                Text(stringResource(R.string.cw_note), color = CalcColors.Muted, fontSize = 12.sp)
-            }
+            // Selector compacto
+            CableSelectorCard(s, onManage = { sheetTab = 1; sheetOpen = true })
+            // Calculadora bidireccional
+            BidirectionalCard(s)
+            // Sección de rollo
+            RollSection(s)
+            // Historial
+            CableHistory(s)
+            // Nota
+            Text(stringResource(R.string.cw_note), color = CalcColors.Muted, fontSize = 12.sp)
 
             Spacer(Modifier.height(72.dp))   // espacio para el FAB
         }
@@ -366,29 +356,6 @@ import com.zirakusa.calculadora.ui.Round
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Formulario en línea (cuando no hay cables aún — para el test de captura)
-// ─────────────────────────────────────────────────────────────────────────────
-
-@Composable private fun InlineFormCard(s: CableWeightState) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Mensaje de estado
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(stringResource(R.string.cw_no_cable), color = CalcColors.Muted, fontSize = 14.sp)
-        }
-        // Formulario de cable
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CableForm(s)
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Bottom sheet de gestión de cables
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -419,7 +386,7 @@ import com.zirakusa.calculadora.ui.Round
             if (tab == 0) {
                 // Formulario nuevo cable
                 LaunchedEffect(Unit) { if (s.editId == null) s.newProfile() }
-                CableForm(s)
+                CableForm(s, onDone = onDismiss)
                 Spacer(Modifier.height(16.dp))
             } else {
                 // Lista de mis cables

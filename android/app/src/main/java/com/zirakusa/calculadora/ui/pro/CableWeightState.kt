@@ -47,8 +47,8 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
     var weight by mutableStateOf("")
     var tare by mutableStateOf("")
 
-    /** The cable form: null = closed; [editId] = the profile being edited (null for a new one). */
-    var form by mutableStateOf(profiles.isEmpty())
+    /** The cable form, in the «+» sheet: false = closed; [editId] = the profile being edited (null for a new one). */
+    var form by mutableStateOf(false)
     var editId by mutableStateOf<String?>(null)
     var brand by mutableStateOf("")
     var model by mutableStateOf("")
@@ -93,7 +93,6 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
     fun deleteProfile(id: String) {
         profiles = profiles.filterNot { it.id == id }.also(store::saveProfiles)
         if (selectedId == id) selectedId = profiles.firstOrNull()?.id
-        if (profiles.isEmpty()) newProfile()
     }
 
     /** Keeps the current result in the measurements' history; the saved one, or null if there is no result. */
