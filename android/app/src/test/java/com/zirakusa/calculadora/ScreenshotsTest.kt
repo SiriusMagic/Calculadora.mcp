@@ -174,7 +174,7 @@ class ScreenshotsTest {
         compose.onNodeWithText("Calibración rápida").assertDoesNotExist()
         state.weight = "8"; state.tare = "0,5"
         compose.waitForIdle()
-        compose.onNodeWithText("7,5 m").assertExists()
+        compose.onNodeWithText("7,5").assertExists()                           // the metres side, live
         compose.onNodeWithText("Guardar en el historial").performClick()
         compose.onNodeWithText("7,5 m · Incablable · 12 AWG").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-cable-weight.png")

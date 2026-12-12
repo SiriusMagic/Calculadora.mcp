@@ -12,8 +12,8 @@ import com.zirakusa.calculadora.engine.KnownCable
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.engine.WeightUnit
 
-/** Which field drives the bidirectional calculator. */
-enum class CalcDirection { WEIGHT_TO_METERS, METERS_TO_WEIGHT }
+/** The two sides of the converter: the one typed last is the input, the other one is worked out from it. */
+enum class Side { WEIGHT, METERS }
 
 /** A cable selected from either saved profiles or the built-in catalog. */
 sealed class CableSource {
@@ -119,11 +119,11 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
         return runCatching { CableWeight.weightFromMeters(cable, m) }.getOrNull()
     }
 
-    // ── Nueva calculadora bidireccional ────────────────────────────────────
-    /** Which field is the active input in the new redesigned UI. */
-    var calcDirection by mutableStateOf(CalcDirection.WEIGHT_TO_METERS)
+    // ── Conversor peso ⇄ metros: both sides editable, the other one follows live ───────────
+    /** The side typed last; the other side is worked out from it. */
+    var lastTyped by mutableStateOf(Side.WEIGHT)
 
-    /** Meters input when the user types meters directly (METERS_TO_WEIGHT mode). */
+    /** The metres typed on the right side (used when it was typed last). */
     var directMeters by mutableStateOf("")
 
     /** Unified cable selection for the redesigned UI: saved profile or catalog entry. */
@@ -143,40 +143,59 @@ class CableWeightState(private val store: CableStore, private val now: () -> Lon
     /** Unit symbol from the unified selection. */
     val sourceUnit: String get() = cableSource?.unitSymbol ?: "lb"
 
-    /**
-     * Meters from weight/tare using the unified cable source (used by the redesigned UI).
-     * Keeps the old [result] property intact for backward compat.
-     */
+    /** The tare (spool weight): 0 when empty; null when it is not a number. */
+    private val tareValue: Double? get() = if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare)
+
+    /** Metres of [weight] on the roll (the tare taken off); null when that is not possible. */
+    private fun metersOf(weight: Double): Double? {
+        val pm = sourcePerMeter ?: return null
+        val t = tareValue ?: return null
+        return calc { CableWeight.meters(weight, t, pm) }.getOrNull()
+    }
+
+    /** Gross weight for [meters] of cable (the tare added back); null when that is not possible. */
+    private fun weightOf(meters: Double): Double? {
+        val pm = sourcePerMeter ?: return null
+        val t = tareValue ?: return null
+        if (meters <= 0 || pm <= 0) return null
+        return (meters * pm + t).takeIf { it <= CableWeight.MAX_WEIGHT }
+    }
+
+    /** The weight side as shown: what was typed, or worked out from the metres typed last. */
+    val weightShown: String get() = if (lastTyped == Side.METERS)
+        VoltageDrop.parse(directMeters)?.let(::weightOf)?.let { VoltageDrop.format(it) } ?: ""
+    else weight
+
+    /** The metres side as shown: what was typed, or worked out from the weight typed last. */
+    val metersShown: String get() = if (lastTyped == Side.WEIGHT)
+        VoltageDrop.parse(weight)?.let(::metersOf)?.let { VoltageDrop.format(it) } ?: ""
+    else directMeters
+
+    fun onWeightTyped(text: String) { weight = text; lastTyped = Side.WEIGHT }
+    fun onMetersTyped(text: String) { directMeters = text; lastTyped = Side.METERS }
+
+    /** The metres of the weight as shown (tare taken off), or why not; null while something is missing. */
     val metersResult: Result<Double>? get() {
         val pm = sourcePerMeter ?: return null
-        val w = VoltageDrop.parse(weight) ?: return null
-        val t = if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: return null
+        val w = VoltageDrop.parse(weightShown) ?: return null
+        val t = tareValue ?: return null
         return calc { CableWeight.meters(w, t, pm) }
     }
 
-    /** Net weight (weight − tare); null when inputs are missing or invalid. */
+    /** Net weight (weight − tare) of the weight as shown; null when inputs are missing or invalid. */
     val netWeight: Double? get() {
-        val w = VoltageDrop.parse(weight) ?: return null
-        val t = if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: return null
+        val w = VoltageDrop.parse(weightShown) ?: return null
+        val t = tareValue ?: return null
         return if (t < w) w - t else null
     }
 
-    /** Weight from directMeters using sourcePerMeter (METERS_TO_WEIGHT mode). */
-    val directWeightResult: Double? get() {
-        val pm = sourcePerMeter ?: return null
-        val m = VoltageDrop.parse(directMeters) ?: return null
-        if (m <= 0 || pm <= 0) return null
-        val w = m * pm
-        return if (w <= CableWeight.MAX_WEIGHT) w else null
-    }
-
-    /** Saves the current result (from weight/tare path) using the unified source profile, if any. */
+    /** Saves the current result (weight as shown, tare) using the unified source profile, if any. */
     fun saveMeasurementNew(): CableMeasurement? {
         val src = cableSource as? CableSource.Saved ?: return saveMeasurement()
         val p = src.profile
         val meters = metersResult?.getOrNull() ?: return null
-        val m = CableMeasurement(now(), p.brand, p.model, VoltageDrop.parse(weight) ?: return null,
-            if (tare.isBlank()) 0.0 else VoltageDrop.parse(tare) ?: 0.0, p.unit, p.perMeter, meters)
+        val m = CableMeasurement(now(), p.brand, p.model, VoltageDrop.parse(weightShown) ?: return null,
+            tareValue ?: 0.0, p.unit, p.perMeter, meters)
         history = (listOf(m) + history).take(CableWeight.MAX_HISTORY).also(store::saveHistory)
         return m
     }

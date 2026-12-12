@@ -31,8 +31,8 @@ import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.Round
 
 /**
- * Metros de cable por peso. Pantalla principal: selector de cable (catálogo y guardados), calculadora bidireccional,
- * sección de rollo e historial. El «+» flotante abre la hoja para crear cables y administrar los guardados.
+ * Metros de cable por peso. Pantalla principal: selector de cable (catálogo y guardados), conversor peso ⇄ metros,
+ * e historial. El «+» flotante abre la hoja para crear cables y administrar los guardados.
  */
 @Composable fun CableWeightScreen(state: CableWeightState? = null, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -73,10 +73,8 @@ import com.zirakusa.calculadora.ui.Round
 
             // Selector compacto
             CableSelectorCard(s, onManage = { sheetTab = 1; sheetOpen = true })
-            // Calculadora bidireccional
-            BidirectionalCard(s)
-            // Sección de rollo
-            RollSection(s)
+            // Conversor peso ⇄ metros (con la tara)
+            ConverterCard(s)
             // Historial
             CableHistory(s)
             // Nota
@@ -184,104 +182,40 @@ import com.zirakusa.calculadora.ui.Round
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Calculadora bidireccional
+// Conversor peso ⇄ metros: dos lados, los dos editables; el otro se calcula al instante
 // ─────────────────────────────────────────────────────────────────────────────
 
-@Composable private fun BidirectionalCard(s: CableWeightState) {
-    val isW2M = s.calcDirection == CalcDirection.WEIGHT_TO_METERS
+@Composable private fun ConverterCard(s: CableWeightState) {
+    val unit = s.sourceUnit
+    val error = (s.metersResult?.exceptionOrNull() as? CalcError)?.code
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // ── Resultado principal ──────────────────────────────────────────────
-        if (isW2M) {
-            WeightToMetersResult(s)
-        } else {
-            MetersToWeightResult(s)
-        }
-
-        // ── Botón ⇄ ─────────────────────────────────────────────────────────
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            OutlinedButton(
-                onClick = {
-                    s.calcDirection = if (isW2M) CalcDirection.METERS_TO_WEIGHT else CalcDirection.WEIGHT_TO_METERS
-                },
-                shape = RoundedCornerShape(50),
-                border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = CalcColors.Accent),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-            ) {
-                Icon(Icons.Outlined.SwapVert, stringResource(R.string.cw_swap), Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.cw_swap), fontSize = 13.sp)
+        // Peso a la izquierda, metros a la derecha, separados por una línea
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            ProSection(R.string.cw_weight, Modifier.weight(1f)) {
+                ProField(s.weightShown, s::onWeightTyped, R.string.cw_weight_hint, unit)
+            }
+            VerticalDivider(Modifier.padding(horizontal = 10.dp), color = CalcColors.Operator)
+            ProSection(R.string.cw_meters_label, Modifier.weight(1f)) {
+                ProField(s.metersShown, s::onMetersTyped, R.string.cw_direct_meters_hint, "m")
             }
         }
 
-        // ── Guardar en historial (solo modo W→M, usa weight/tare path) ──────
-        if (isW2M) {
-            SaveHistoryButton(s)
+        ProSection(R.string.cw_tare) {
+            ProField(s.tare, { s.tare = it }, R.string.cw_tare_hint, unit)
         }
-    }
-}
 
-@Composable private fun WeightToMetersResult(s: CableWeightState) {
-    val metersRes = s.metersResult
-    val source = s.cableSource
+        when {
+            error == "TARE_ABOVE_WEIGHT" -> Text(stringResource(R.string.cw_tare_exceeds), color = CalcColors.Error, fontSize = 13.sp)
+            error == "TOO_BIG" -> Text(stringResource(R.string.cw_too_big), color = CalcColors.Error, fontSize = 13.sp)
+            s.netWeight != null && s.tare.isNotBlank() ->
+                Text(stringResource(R.string.cw_net_derived, VoltageDrop.format(s.netWeight!!), unit), color = CalcColors.Muted, fontSize = 12.sp)
+        }
 
-    when {
-        source == null -> {
-            Text(stringResource(R.string.cw_select_cable), color = CalcColors.Muted, fontSize = 15.sp)
-        }
-        metersRes == null -> {
-            Text(
-                stringResource(if (s.profiles.isEmpty()) R.string.cw_no_cable else R.string.cw_empty),
-                color = CalcColors.Muted, fontSize = 15.sp,
-            )
-        }
-        else -> {
-            val meters = metersRes.getOrElse { e ->
-                val msg = when ((e as? CalcError)?.code) {
-                    "TARE_ABOVE_WEIGHT" -> R.string.cw_tare_above
-                    "TOO_BIG" -> R.string.cw_too_big
-                    else -> R.string.vd_invalid
-                }
-                Text(stringResource(msg), color = CalcColors.Error, fontSize = 14.sp)
-                return
-            }
-            // Resultado principal: metros
-            Text(stringResource(R.string.cw_meters_label).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp)
-            Text("${VoltageDrop.format(meters)} m", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = CalcColors.Accent, lineHeight = 52.sp)
-            Text(stringResource(R.string.cw_formula), fontSize = 12.sp, color = CalcColors.Muted)
-            HorizontalDivider(color = CalcColors.Operator)
-            // Desglose
-            Row(Modifier.fillMaxWidth()) {
-                val net = s.netWeight
-                ProFigure(R.string.cw_net,
-                    if (net != null) "${VoltageDrop.format(net)} ${s.sourceUnit}" else "—",
-                    Modifier.weight(1f))
-                ProFigure(R.string.cw_per_meter_short,
-                    "${VoltageDrop.format(s.sourcePerMeter ?: 0.0, 4)} ${s.sourceUnit}/m",
-                    Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable private fun MetersToWeightResult(s: CableWeightState) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.cw_meters_result).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp)
-        ProField(s.directMeters, { s.directMeters = it }, R.string.cw_direct_meters_hint, "m")
-
-        val w = s.directWeightResult
-        if (w != null) {
-            HorizontalDivider(color = CalcColors.Operator)
-            Text(stringResource(R.string.cw_weight_result).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp)
-            Text("${VoltageDrop.format(w)} ${s.sourceUnit}", fontSize = 36.sp, fontWeight = FontWeight.Bold, color = CalcColors.Accent)
-            Text(stringResource(R.string.cw_weight_formula), fontSize = 12.sp, color = CalcColors.Muted)
-        } else if (s.directMeters.isNotBlank()) {
-            Text(stringResource(R.string.cw_select_cable), color = CalcColors.Muted, fontSize = 13.sp)
-        }
+        SaveHistoryButton(s)
     }
 }
 
@@ -296,62 +230,6 @@ import com.zirakusa.calculadora.ui.Round
         Icon(if (saved) Icons.Outlined.Check else Icons.Outlined.Add, null)
         Spacer(Modifier.width(8.dp))
         Text(stringResource(if (saved) R.string.cw_saved else R.string.cw_save))
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Sección de rollo (Peso bruto + Tara)
-// ─────────────────────────────────────────────────────────────────────────────
-
-@Composable private fun RollSection(s: CableWeightState) {
-    var expanded by remember { mutableStateOf(false) }
-    val hasValues = s.weight.isNotBlank() || s.tare.isNotBlank()
-
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().clickable { expanded = !expanded },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.cw_roll_section), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(stringResource(R.string.cw_tare).split("/").lastOrNull()?.trim() ?: "Opcional",
-                fontSize = 12.sp, color = CalcColors.Muted)
-            Spacer(Modifier.width(4.dp))
-            Icon(if (expanded || hasValues) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                null, tint = CalcColors.Muted, modifier = Modifier.size(20.dp))
-        }
-
-        AnimatedVisibility(expanded || hasValues) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ProSection(R.string.cw_weight, Modifier.weight(1f)) {
-                        ProField(s.weight, {
-                            s.weight = it
-                            if (s.calcDirection == CalcDirection.METERS_TO_WEIGHT) s.calcDirection = CalcDirection.WEIGHT_TO_METERS
-                        }, R.string.cw_weight_hint, s.sourceUnit)
-                    }
-                    ProSection(R.string.cw_tare, Modifier.weight(1f)) {
-                        ProField(s.tare, {
-                            s.tare = it
-                            if (s.calcDirection == CalcDirection.METERS_TO_WEIGHT) s.calcDirection = CalcDirection.WEIGHT_TO_METERS
-                        }, R.string.cw_tare_hint, s.sourceUnit)
-                    }
-                }
-                // Derivado de peso bruto - tara
-                val net = s.netWeight
-                val w = VoltageDrop.parse(s.weight)
-                val t = if (s.tare.isBlank()) null else VoltageDrop.parse(s.tare)
-                when {
-                    w != null && t != null && t >= w ->
-                        Text(stringResource(R.string.cw_tare_exceeds), color = CalcColors.Error, fontSize = 12.sp)
-                    net != null && s.tare.isNotBlank() ->
-                        Text(stringResource(R.string.cw_net_derived, VoltageDrop.format(net), s.sourceUnit),
-                            color = CalcColors.Muted, fontSize = 12.sp)
-                }
-            }
-        }
     }
 }
 

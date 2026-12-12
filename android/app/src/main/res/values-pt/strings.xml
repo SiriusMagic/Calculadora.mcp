@@ -175,13 +175,8 @@
     <string name="cw_weight_hint">Ex. 8</string>
     <string name="cw_tare">Tara / peso do carretel</string>
     <string name="cw_tare_hint">0</string>
-    <string name="cw_empty">Escolha um cabo e escreva o peso do rolo para ver os metros.</string>
     <string name="cw_no_cable">Primeiro salve um cabo com seu peso por metro.</string>
     <string name="cw_meters_label">Metros disponíveis</string>
-    <string name="cw_formula">Metros = (Peso total − Tara) ÷ Peso por metro</string>
-    <string name="cw_net">Peso líquido</string>
-    <string name="cw_per_meter_short">Por metro</string>
-    <string name="cw_tare_above">A tara deve ser menor que o peso total.</string>
     <string name="cw_too_big">Valor grande demais: confira o peso por metro.</string>
     <string name="cw_save">Salvar no histórico</string>
     <string name="cw_saved">Salvo no histórico</string>
@@ -195,18 +190,13 @@
     <string name="cw_note_title">Cabo: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nPeso: %3$s − tara %4$s\nPeso por metro: %5$s\nMetros: %6$s</string>
     <string name="cw_note">Calibre pesando uma amostra conhecida (ex. 1 m): o peso por metro muda entre marcas e bitolas.</string>
-    <string name="cw_weight_result">Peso do cabo</string>
-    <string name="cw_weight_formula">Peso = (lb / 100 m) ÷ 100 × metros</string>
     <string name="cw_select_cable">Selecionar um cabo</string>
     <string name="cw_per_meter_info">Peso por metro: %1$s %2$s/m</string>
-    <string name="cw_roll_section">Peso do rolo</string>
     <string name="cw_net_derived">Peso líquido: %1$s %2$s</string>
     <string name="cw_tare_exceeds">A tara supera o peso bruto</string>
     <string name="cw_manage">Gerir cabos</string>
     <string name="cw_my_cables">Meus cabos</string>
     <string name="cw_catalog_pick">Catálogo</string>
-    <string name="cw_swap">Inverter direção</string>
-    <string name="cw_meters_result">Metros de cabo</string>
     <string name="cw_direct_meters_hint">Ex. 50</string>
     <string name="act_permission">Ações da família</string>
 </resources>

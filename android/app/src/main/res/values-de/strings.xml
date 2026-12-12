@@ -174,13 +174,8 @@
     <string name="cw_weight_hint">z. B. 8</string>
     <string name="cw_tare">Tara / Spulengewicht</string>
     <string name="cw_tare_hint">0</string>
-    <string name="cw_empty">Wähle ein Kabel und gib das Rollengewicht ein, um die Meter zu sehen.</string>
     <string name="cw_no_cable">Speichere zuerst ein Kabel mit seinem Gewicht pro Meter.</string>
     <string name="cw_meters_label">Verfügbare Meter</string>
-    <string name="cw_formula">Meter = (Gesamtgewicht − Tara) ÷ Gewicht pro Meter</string>
-    <string name="cw_net">Nettogewicht</string>
-    <string name="cw_per_meter_short">Pro Meter</string>
-    <string name="cw_tare_above">Die Tara muss kleiner als das Gesamtgewicht sein.</string>
     <string name="cw_too_big">Wert zu groß: prüfe das Gewicht pro Meter.</string>
     <string name="cw_save">Im Verlauf speichern</string>
     <string name="cw_saved">Im Verlauf gespeichert</string>
@@ -194,18 +189,13 @@
     <string name="cw_note_title">Kabel: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nGewicht: %3$s − Tara %4$s\nGewicht pro Meter: %5$s\nMeter: %6$s</string>
     <string name="cw_note">Kalibriere mit einer bekannten Probe (z. B. 1 m): Das Gewicht pro Meter ändert sich je Marke und Querschnitt.</string>
-    <string name="cw_weight_result">Kabelgewicht</string>
-    <string name="cw_weight_formula">Gewicht = (Pfund / 100 m) ÷ 100 × Meter</string>
     <string name="cw_select_cable">Kabel auswählen</string>
     <string name="cw_per_meter_info">Gewicht pro Meter: %1$s %2$s/m</string>
-    <string name="cw_roll_section">Rollengewicht</string>
     <string name="cw_net_derived">Nettogewicht: %1$s %2$s</string>
     <string name="cw_tare_exceeds">Tara übersteigt das Bruttogewicht</string>
     <string name="cw_manage">Kabel verwalten</string>
     <string name="cw_my_cables">Meine Kabel</string>
     <string name="cw_catalog_pick">Katalog</string>
-    <string name="cw_swap">Richtung tauschen</string>
-    <string name="cw_meters_result">Kabelmeter</string>
     <string name="cw_direct_meters_hint">z. B. 50</string>
     <string name="act_permission">Familienaktionen</string>
 </resources>

@@ -83,6 +83,20 @@ class CableWeightTest {
         }.code)
     }
 
+    @Test fun converterKeepsBothSidesInStep() {
+        // Catalog default: Incable N.° 14 = 9,5 lb per 100 m (0,095 lb/m).
+        val s = CableWeightState(CableStore.Memory()) { 1_000 }
+        s.onWeightTyped("9,5")
+        assertEquals("100", s.metersShown)                                    // typed weight → metres, live
+        s.onMetersTyped("50")
+        assertEquals("4,75", s.weightShown)                                   // typed metres → weight, live
+        s.tare = "1"
+        assertEquals("5,75", s.weightShown)                                   // the tare is added back
+        s.onWeightTyped("6")
+        assertEquals("52,63", s.metersShown)                                  // (6 − 1) ÷ 0,095
+        assertEquals(5.0, s.netWeight!!, 1e-9)                                // net: 6 − 1
+    }
+
     @Test fun screenCalibratesSavesAndKeepsMeasurements() {
         val store = CableStore.Memory()
         val s = CableWeightState(store) { 1_000 }
