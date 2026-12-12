@@ -3,7 +3,7 @@
 Calculadora Android sencilla y exacta. La meta del proyecto es que una IA (Claude, ChatGPT…) pueda **usar tu
 calculadora y consultar su historial**, igual que Stone ofrece su música por MCP.
 
-## Estado (0.14.0)
+## Estado (0.14.1)
 
 - Calculadora con el aspecto de la del teléfono, **modo científico** (sin, cos, tan en grados, ln, log, √, xʸ, x!, π, e)
   y cuentas exactas en decimal (`0,1 + 0,2` = `0,3`); porcentaje de bolsillo (`100 + 10 %` = 110).
@@ -16,7 +16,7 @@ calculadora y consultar su historial**, igual que Stone ofrece su música por MC
   puerto ni servidor; apagado por defecto en Ajustes.
 - Internet solo para descargar las tasas de cambio (de una dirección fija); sin anuncios ni copias en la nube.
 
-APK: [`android/Calculadora-0.14.0.apk`](android/Calculadora-0.14.0.apk) (`com.zirakusa.calculadora`, firmado como
+APK: [`android/Calculadora-0.14.1.apk`](android/Calculadora-0.14.1.apk) (`com.zirakusa.calculadora`, firmado como
 Stone y Gateway Hub).
 
 ## Compilar y probar

@@ -1,3 +1,9 @@
+# Calculadora 0.14.1
+
+- **Metros de cable por peso sin pantalla de entrada:** ya no aparece el formulario de nuevo cable como primera pantalla.
+  La pantalla abre con el catálogo (Incable y Conelsa) y la calculadora; el botón «+» flotante, siempre visible, abre la
+  hoja para crear o administrar cables. Guardar o cancelar en la hoja la cierra.
+
 # Calculadora 0.14.0
 
 - **Rediseño de «Metros de cable por peso»:** interfaz completamente renovada con calculadora bidireccional (metros ↔
