@@ -4,6 +4,7 @@ import com.zirakusa.calculadora.engine.Category
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.engine.Units
 import com.zirakusa.calculadora.ui.convert.ConverterState
+import com.zirakusa.calculadora.ui.convert.RatesView
 import com.zirakusa.calculadora.ui.convert.flag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -56,5 +57,13 @@ class ConvertersTest {
         state.type(","); state.type(",")
         assertEquals("91,21", state.shown(2))                  // a second comma is ignored
         assertEquals("🇺🇸", flag("USD")); assertEquals("🇪🇺", flag("EUR")); assertEquals("💱", flag("XAU"))
+    }
+
+    /** Saved rates always show; without any, the first download shows its silhouette and a failure the error with a way out. */
+    @Test fun whatTheCurrencyScreenShows() {
+        assertEquals(RatesView.READY, RatesView.of(hasRates = true, failed = false))
+        assertEquals(RatesView.READY, RatesView.of(hasRates = true, failed = true))
+        assertEquals(RatesView.LOADING, RatesView.of(hasRates = false, failed = false))
+        assertEquals(RatesView.FAILED, RatesView.of(hasRates = false, failed = true))
     }
 }

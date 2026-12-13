@@ -24,13 +24,17 @@ import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.Round
+import com.zirakusa.familia.ui.FamiliaSkeleton
 
 /** One choice in a row's list: its code, what it is called, and a badge (a flag, a symbol). */
 data class Choice(val code: String, val name: String, val badge: String)
 
-/** Shared by the currency and unit converters: rows, a footer line, an optional ⋮ menu and the converter keypad. */
+/**
+ * Shared by the currency and unit converters: rows, a footer line, an optional ⋮ menu and the converter keypad. While
+ * [loading] (the first download of the rates) the other rows show the silhouette of their amount instead of «—».
+ */
 @Composable fun ConverterScreen(title: String, state: ConverterState, choices: List<Choice>, footer: String,
-    menu: List<Pair<String, () -> Unit>>, onBack: () -> Unit, top: @Composable () -> Unit = {}) {
+    menu: List<Pair<String, () -> Unit>>, onBack: () -> Unit, top: @Composable () -> Unit = {}, loading: Boolean = false) {
     var picking by remember { mutableStateOf<Int?>(null) }
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().padding(16.dp)) {
@@ -51,7 +55,8 @@ data class Choice(val code: String, val name: String, val badge: String)
                     Text(state.codes[row], fontSize = 22.sp)
                     Icon(Icons.Default.ArrowDropDown, null, tint = CalcColors.Muted)
                 }
-                Text(state.shown(row), Modifier.weight(1f), fontSize = 30.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis,
+                if (loading && row != state.active) FamiliaSkeleton(Modifier.weight(1f).padding(start = 48.dp).height(28.dp))
+                else Text(state.shown(row), Modifier.weight(1f), fontSize = 30.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     color = if (row == state.active) CalcColors.Accent else CalcColors.Text)
             }

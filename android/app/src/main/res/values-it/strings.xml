@@ -199,4 +199,6 @@
     <string name="cw_catalog_pick">Catalogo</string>
     <string name="cw_direct_meters_hint">Es. 50</string>
     <string name="act_permission">Azioni della famiglia</string>
+    <string name="history_empty_title">Ancora nessun calcolo</string>
+    <string name="rates_error_title">Nessun tasso di cambio</string>
 </resources>

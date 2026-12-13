@@ -1,3 +1,11 @@
+## Sin publicar
+
+- **Divisas sin conexión:** franja «Sin conexión» arriba mientras el teléfono no tiene internet.
+- **Divisas, primera descarga:** mientras llegan las tasas, las filas muestran la silueta de su cantidad en vez de «—».
+- **Divisas sin tasas:** si no hay tasas guardadas y la descarga falla, una pantalla dice qué pasó, con «Volver» y «Reintentar».
+- **Historial vacío:** ícono, título y qué aparecerá ahí, en vez de una línea gris suelta.
+- **Caída de tensión:** un factor de potencia fuera de 0,1–1 marca su campo en rojo con la regla justo debajo.
+
 # Calculadora 0.14.2
 
 - **Metros de cable por peso, en dos lados:** el peso a la izquierda y los metros a la derecha, separados por una línea.

@@ -7,8 +7,10 @@ import com.zirakusa.calculadora.engine.Phase
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.ui.pro.ProTool
 import com.zirakusa.calculadora.ui.pro.Profession
+import com.zirakusa.calculadora.ui.pro.VoltageDropState
 import com.zirakusa.calculadora.ui.Route
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -110,5 +112,17 @@ class VoltageDropTest {
         assertEquals(ProTool.entries.toList(), Profession.entries.flatMap { it.tools }.sorted())
         ProTool.entries.forEach { assertEquals(it, Route.proTool(Route.pro(it))) }
         assertNull(Route.proTool("pro/nothing")); assertNull(Route.proTool(Route.UNITS))
+    }
+
+    /** «Factor de potencia» out of 0,1–1 marks its own field (the error goes right under it); empty or off is not an error. */
+    @Test fun aWrongPowerFactorMarksItsField() {
+        val state = VoltageDropState()
+        assertFalse(state.powerFactorWrong)                      // switch off
+        state.switchPowerFactor(true); assertFalse(state.powerFactorWrong) // offers 0,85
+        state.powerFactorText = "1,5"; assertTrue(state.powerFactorWrong)
+        state.powerFactorText = "0,05"; assertTrue(state.powerFactorWrong)
+        state.powerFactorText = ""; assertFalse(state.powerFactorWrong)   // nothing typed yet: no red
+        state.powerFactorText = "1"; assertFalse(state.powerFactorWrong)
+        state.powerFactorText = "2"; state.switchPowerFactor(false); assertFalse(state.powerFactorWrong)
     }
 }

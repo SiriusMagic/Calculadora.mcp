@@ -51,10 +51,11 @@ import com.zirakusa.calculadora.ui.Round
         content()
     }
 
-/** A number field (digits, «,» and «.»), with its unit at the end. */
-@Composable internal fun ProField(value: String, onChange: (String) -> Unit, placeholder: Int, unit: String, modifier: Modifier = Modifier) =
+/** A number field (digits, «,» and «.»), with its unit at the end; [isError] marks it red (its message goes right under it). */
+@Composable internal fun ProField(value: String, onChange: (String) -> Unit, placeholder: Int, unit: String, modifier: Modifier = Modifier,
+                                  isError: Boolean = false) =
     OutlinedTextField(value, { onChange(it.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(12)) }, modifier.fillMaxWidth(),
-        singleLine = true, placeholder = { Text(stringResource(placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        singleLine = true, isError = isError, placeholder = { Text(stringResource(placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         suffix = { Text(unit, color = CalcColors.Muted) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = CalcColors.Accent, cursorColor = CalcColors.Accent))
