@@ -17,15 +17,15 @@ import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.engine.Category
 import com.zirakusa.calculadora.engine.Units
 
-/** Conversor de unidades: a category (length, mass, temperature…) and two units of it. Works offline. */
-@Composable fun UnitsScreen(onBack: () -> Unit) {
+/** Conversor de unidades: a category (length, mass, temperature…) and two units of it. Works offline. [onBack] null: shown as a mode. */
+@Composable fun UnitsScreen(onBack: (() -> Unit)? = null) {
     var category by remember { mutableStateOf(Category.LENGTH) }
     val state = remember(category) {
         ConverterState(category.units.take(2).map { it.symbol }, 6) { a, f, t -> Units.convert(a, category.unit(f), category.unit(t)) }
     }
     ConverterScreen(stringResource(R.string.units), state, category.units.map { Choice(it.symbol, it.symbol, "") }, "",
         emptyList(), onBack) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Category.entries.forEach { c -> FilterChip(c == category, { category = c }, { Text(stringResource(categoryName(c))) },
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = CalcColors.Accent, selectedLabelColor = CalcColors.OnAccent)) }
         }

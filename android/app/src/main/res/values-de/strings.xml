@@ -19,7 +19,6 @@
     <string name="currency">Währungsrechner</string>
     <string name="units">Einheitenrechner</string>
     <string name="back">Zurück</string>
-    <string name="more">Weitere Optionen</string>
     <string name="choose">Auswählen</string>
     <string name="rates_loading">Wechselkurse werden geladen…</string>
     <string name="rates_none">Keine Kurse: Verbinde dich mit dem Internet und aktualisiere.</string>
@@ -38,12 +37,15 @@
     <string name="unit_speed">Geschwindigkeit</string>
     <string name="unit_data">Daten</string>
     <string name="unit_time">Zeit</string>
+    <!-- Los cuatro modos del riel (0.15.0) y la hoja para elegir -->
+    <string name="mode_calc">Rechnen</string>
+    <string name="mode_currency">Währung</string>
+    <string name="mode_units">Einheiten</string>
+    <string name="mode_trades">Berufe</string>
+    <string name="picker_search">Suchen…</string>
     <string name="settings">Einstellungen</string>
-    <string name="menu">Menü</string>
-    <string name="menu_tools">Werkzeuge</string>
     <string name="menu_professions">Berufe</string>
     <string name="menu_off">Aus</string>
-    <string name="quick_access">Schnellzugriff</string>
     <string name="cancel">Abbrechen</string>
     <string name="mcp_active">Aktiv</string>
     <string name="pro_electricity">Elektrik</string>
@@ -90,7 +92,6 @@
     <string name="vd_ideal">Idealer Leiter (Kupfer)</string>
     <string name="vd_ideal_drop">Sicher: ΔV %1$s %%</string>
     <string name="vd_apply">%1$d AWG übernehmen</string>
-    <string name="pro_all">Alle Berufe</string>
     <string name="pro_intro">Technische Rechner nach Beruf</string>
     <string name="pro_electronics">Elektronik</string>
     <string name="pro_led">LED-Vorwiderstand</string>
@@ -189,13 +190,11 @@
     <string name="cw_note_title">Kabel: %1$s</string>
     <string name="cw_note_body">%1$s\n%2$s\nGewicht: %3$s − Tara %4$s\nGewicht pro Meter: %5$s\nMeter: %6$s</string>
     <string name="cw_note">Kalibriere mit einer bekannten Probe (z. B. 1 m): Das Gewicht pro Meter ändert sich je Marke und Querschnitt.</string>
-    <string name="cw_select_cable">Kabel auswählen</string>
     <string name="cw_per_meter_info">Gewicht pro Meter: %1$s %2$s/m</string>
     <string name="cw_net_derived">Nettogewicht: %1$s %2$s</string>
     <string name="cw_tare_exceeds">Tara übersteigt das Bruttogewicht</string>
     <string name="cw_manage">Kabel verwalten</string>
     <string name="cw_my_cables">Meine Kabel</string>
-    <string name="cw_catalog_pick">Katalog</string>
     <string name="cw_direct_meters_hint">z. B. 50</string>
     <string name="act_permission">Familienaktionen</string>
 </resources>

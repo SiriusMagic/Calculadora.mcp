@@ -2,22 +2,30 @@ package com.zirakusa.calculadora.ui.pro
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,91 +101,63 @@ import com.zirakusa.calculadora.ui.Round
 // Selector de cable
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * El cable, sin menú desplegable (0.15.0): una fila de tarjetas que se desliza de lado, primero tus cables (marcador) y
+ * después el catálogo (libro). Un toque lo elige; la tarjeta elegida queda en el acento.
+ */
 @Composable private fun CableSelectorCard(s: CableWeightState, onManage: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
     val source = s.cableSource
     val pm = s.sourcePerMeter
 
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CalcColors.Chip).padding(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(R.string.cw_cable).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp)
-
-        // Chip que despliega el menú
-        Box {
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .background(CalcColors.Background).clickable { expanded = true }
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    source?.displayName ?: stringResource(R.string.cw_select_cable),
-                    Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.Medium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = if (source != null) CalcColors.Text else CalcColors.Muted,
-                )
-                Icon(Icons.Outlined.ExpandMore, null, tint = CalcColors.Accent)
-            }
-
-            DropdownMenu(
-                expanded = expanded, onDismissRequest = { expanded = false },
-                modifier = Modifier.background(CalcColors.Chip),
-            ) {
-                // Cables guardados
-                if (s.profiles.isNotEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.cw_my_cables).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp) },
-                        onClick = {}, enabled = false,
-                    )
-                    s.profiles.forEach { p ->
-                        DropdownMenuItem(
-                            text = { Text(p.name, color = CalcColors.Text) },
-                            onClick = { s.cableSource = CableSource.Saved(p); expanded = false },
-                            trailingIcon = if (source is CableSource.Saved && source.profile.id == p.id)
-                                ({ Icon(Icons.Outlined.Check, null, tint = CalcColors.Accent) }) else null,
-                        )
-                    }
-                    HorizontalDivider(color = CalcColors.Operator.copy(alpha = .4f), modifier = Modifier.padding(vertical = 4.dp))
-                }
-                // Catálogo integrado
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.cw_catalog_pick).uppercase(), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp) },
-                    onClick = {}, enabled = false,
-                )
-                CableWeight.CATALOG.forEach { cable ->
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(cable.label, color = CalcColors.Text, fontSize = 15.sp)
-                                Text("${VoltageDrop.format(cable.perMeter, 4)} lb/m", color = CalcColors.Muted, fontSize = 12.sp)
-                            }
-                        },
-                        onClick = { s.cableSource = CableSource.Catalog(cable); expanded = false },
-                        trailingIcon = if (source is CableSource.Catalog && source.cable == cable)
-                            ({ Icon(Icons.Outlined.Check, null, tint = CalcColors.Accent) }) else null,
-                    )
-                }
-            }
-        }
-
-        // Peso por metro + botón gestionar
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (pm != null) {
-                Text(
-                    stringResource(R.string.cw_per_meter_info, VoltageDrop.format(pm, 4), s.sourceUnit),
-                    Modifier.weight(1f), color = CalcColors.Muted, fontSize = 13.sp,
-                )
-            } else {
-                Spacer(Modifier.weight(1f))
-            }
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.cw_cable).uppercase(), Modifier.weight(1f), fontSize = 11.sp, color = CalcColors.Muted, letterSpacing = 0.8.sp)
             TextButton(onClick = onManage, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
                 Icon(Icons.Outlined.Tune, null, Modifier.size(16.dp), tint = CalcColors.Accent)
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.cw_manage), color = CalcColors.Accent, fontSize = 12.sp)
             }
         }
+
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(s.profiles) { p ->
+                CableTile(p.name, "${VoltageDrop.format(p.perMeter, 4)} ${p.unit.symbol}/m", Icons.Outlined.Bookmark,
+                    source is CableSource.Saved && source.profile.id == p.id) { s.cableSource = CableSource.Saved(p) }
+            }
+            items(CableWeight.CATALOG) { cable ->
+                CableTile(cable.label, "${VoltageDrop.format(cable.perMeter, 4)} lb/m", Icons.AutoMirrored.Outlined.MenuBook,
+                    source is CableSource.Catalog && source.cable == cable) { s.cableSource = CableSource.Catalog(cable) }
+            }
+        }
+
+        if (pm != null) Text(
+            stringResource(R.string.cw_per_meter_info, VoltageDrop.format(pm, 4), s.sourceUnit),
+            Modifier.padding(horizontal = 16.dp), color = CalcColors.Muted, fontSize = 13.sp,
+        )
+    }
+}
+
+/** Una tarjeta del carrusel de cables: su marca o nombre, su peso por metro y de dónde viene (tuyo o del catálogo). */
+@Composable private fun CableTile(name: String, perMeter: String, kind: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.width(148.dp).clip(shape)
+            .background(if (selected) CalcColors.Accent.copy(alpha = .16f) else CalcColors.Background)
+            .border(if (selected) 1.5.dp else 0.dp, if (selected) CalcColors.Accent else Color.Transparent, shape)
+            .clickable(onClickLabel = name, onClick = onClick).semantics { this.selected = selected }
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(kind, null, Modifier.size(16.dp), tint = if (selected) CalcColors.Accent else CalcColors.Muted)
+            Spacer(Modifier.weight(1f))
+            if (selected) Icon(Icons.Outlined.Check, null, Modifier.size(16.dp), tint = CalcColors.Accent)
+        }
+        Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, color = CalcColors.Text)
+        Text(perMeter, fontSize = 12.sp, color = CalcColors.Muted, maxLines = 1)
     }
 }
 

@@ -1,3 +1,22 @@
+# Calculadora 0.15.0
+
+- **Diseño propio («taller»), independiente del de Arka:** teclas cuadradas de esquinas suaves en lugar de círculos, que
+  se hunden un poco y vibran al tocarlas; los cuatro operadores brillan en el acento (tecla teñida con el signo en el
+  acento) y «=» va en acento lleno; cifras tabulares (cada dígito del mismo ancho) y el resultado en vivo sobre una
+  pestaña del acento.
+- **Cinta:** arriba a la izquierda, el último cálculo en pequeño (como el rollo de una sumadora); un toque lo vuelve a
+  escribir.
+- **Riel de modos en lugar del menú lateral:** Calcular · Divisas · Unidades · Oficios en una píldora arriba, con ⚙
+  Ajustes al lado (un punto en el acento cuando la conexión con el Hub está encendida). Se desliza de lado entre modos o
+  se toca uno; la marca del acento sigue el dedo mientras deslizas. Atrás vuelve a Calcular; de una herramienta de
+  Oficios, a Oficios; de Ajustes, al modo de donde viniste. De lado (horizontal) el riel se oculta y el deslizamiento
+  sigue funcionando.
+- **Sin menús desplegables:** el menú de Σ mantenido se quitó (el riel ya lleva a todo); en los conversores, el «⋮» pasó a
+  chips («Actualizar tasa de cambio», «Moneda local») y el código de cada fila abre una hoja desde abajo: chips para las
+  pocas unidades de una categoría, buscador y lista para las divisas. En «Metros de cable por peso», el desplegable del
+  cable es ahora una fila de tarjetas que se desliza de lado (tus cables primero, luego el catálogo).
+- Sin herramienta MCP nueva: no cambia ninguna función, solo cómo se ven y se eligen.
+
 # Calculadora 0.14.2
 
 - **Metros de cable por peso, en dos lados:** el peso a la izquierda y los metros a la derecha, separados por una línea.
