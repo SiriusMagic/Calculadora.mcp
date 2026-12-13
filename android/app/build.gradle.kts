@@ -12,8 +12,8 @@ android {
         applicationId = "com.zirakusa.calculadora"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.14.1"
+        versionCode = 17
+        versionName = "0.14.2"
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {

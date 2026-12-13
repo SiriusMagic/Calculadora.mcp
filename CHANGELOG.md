@@ -1,3 +1,10 @@
+# Calculadora 0.14.2
+
+- **Metros de cable por peso, en dos lados:** el peso a la izquierda y los metros a la derecha, separados por una línea.
+  Escribes en cualquiera de los dos y el otro se calcula al instante; la tara queda siempre visible debajo. Se quitó el
+  botón «Intercambiar».
+- Sin herramienta MCP nueva: es la misma calculadora de cables.
+
 # Calculadora 0.14.1
 
 - **Metros de cable por peso sin pantalla de entrada:** ya no aparece el formulario de nuevo cable como primera pantalla.
