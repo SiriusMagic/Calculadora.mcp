@@ -1,0 +1,46 @@
+# Compila y prueba la Calculadora en cada rama y PR (las mismas órdenes que pide CLAUDE.md).
+# Deja como artefactos el APK y las capturas de pantalla de las pruebas (app/build/screenshots).
+name: Android
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Pruebas, lint y APK
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+      - name: Capturas de pantalla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: android/app/build/screenshots/
+          if-no-files-found: ignore
+      - name: Informe de pruebas y lint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes
+          path: |
+            android/app/build/reports/
+            android/familia/build/reports/
+          if-no-files-found: ignore
+      - name: APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/release/*.apk

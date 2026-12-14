@@ -10,8 +10,11 @@ import java.util.Currency
 import java.util.Date
 import java.util.Locale
 
-/** Conversor de divisas: three currencies, rates kept offline, «Actualizar tasa de cambio» and «moneda local». */
-@Composable fun CurrencyScreen(source: RatesSource, onBack: () -> Unit) {
+/**
+ * Conversor de divisas: three currencies, rates kept offline, «Actualizar tasa de cambio» and «moneda local» (as chips).
+ * [onBack] null: shown as a mode, under the rail.
+ */
+@Composable fun CurrencyScreen(source: RatesSource, onBack: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     var rates by remember { mutableStateOf(source.cached()) }
     var failed by remember { mutableStateOf(false) }
