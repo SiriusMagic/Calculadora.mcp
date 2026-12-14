@@ -42,7 +42,7 @@ data class Choice(val code: String, val name: String, val badge: String)
  * While [loading] (the first download of the rates) the other rows show the silhouette of their amount instead of «—».
  */
 @Composable fun ConverterScreen(title: String, state: ConverterState, choices: List<Choice>, footer: String,
-    actions: List<Pair<String, () -> Unit>>, onBack: (() -> Unit)?, top: @Composable () -> Unit = {}, loading: Boolean = false) {
+    actions: List<Pair<String, () -> Unit>>, onBack: (() -> Unit)?, loading: Boolean = false, top: @Composable () -> Unit = {}) {
     var picking by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().padding(16.dp)) {
         if (onBack != null) Row(verticalAlignment = Alignment.CenterVertically) {

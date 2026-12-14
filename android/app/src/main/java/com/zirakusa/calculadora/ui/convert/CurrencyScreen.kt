@@ -44,9 +44,10 @@ import java.util.Locale
     if (view == RatesView.FAILED) {
         // As a mode (no onBack), «Volver» does what the system Back does there: back to Calcular.
         val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+        val back: () -> Unit = onBack ?: { dispatcher?.onBackPressed(); Unit }
         Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding()) {
             FamiliaOfflineBanner()
-            FamiliaErrorState(onBack ?: { dispatcher?.onBackPressed() }, title = stringResource(R.string.rates_error_title), message = stringResource(R.string.rates_none),
+            FamiliaErrorState(back, title = stringResource(R.string.rates_error_title), message = stringResource(R.string.rates_none),
                 icon = Icons.Outlined.CloudOff, onRetry = { failed = false; refresh() })
         }
         return
