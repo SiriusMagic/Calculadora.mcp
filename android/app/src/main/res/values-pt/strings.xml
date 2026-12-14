@@ -198,4 +198,6 @@
     <string name="cw_my_cables">Meus cabos</string>
     <string name="cw_direct_meters_hint">Ex. 50</string>
     <string name="act_permission">Ações da família</string>
+    <string name="history_empty_title">Ainda não há cálculos</string>
+    <string name="rates_error_title">Sem taxas de câmbio</string>
 </resources>

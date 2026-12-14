@@ -88,6 +88,16 @@ class ScreenshotsTest {
         onView(isRoot()).captureRoboImage("build/screenshots/calc-history.png")
     }
 
+    /** An empty history says what will appear there instead of a lone grey line. */
+    @Test fun emptyHistory() {
+        val empty = object : HistoryStore { override fun read() = emptyList<Entry>(); override fun write(entries: List<Entry>) {} }
+        compose.setContent { CalcTheme { CalculatorScreen(CalculatorState(empty), {}) } }
+        compose.onNodeWithContentDescription("Historial").performClick()
+        compose.onNodeWithText("Aún no hay cálculos").assertExists()
+        compose.onNodeWithText("Aquí aparecerán tus cálculos.").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-history-empty.png")
+    }
+
     /** Sideways it is always scientific: every key fits on the screen, as on the phone's own calculator. */
     @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
     @Test fun landscapeIsScientific() {

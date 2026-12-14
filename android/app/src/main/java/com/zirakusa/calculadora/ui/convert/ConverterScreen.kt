@@ -30,6 +30,7 @@ import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.Round
 import com.zirakusa.calculadora.ui.TABULAR
+import com.zirakusa.familia.ui.FamiliaSkeleton
 
 /** One choice in a row's list: its code, what it is called, and a badge (a flag, a symbol). */
 data class Choice(val code: String, val name: String, val badge: String)
@@ -38,9 +39,10 @@ data class Choice(val code: String, val name: String, val badge: String)
  * Shared by the currency and unit converters: rows, a footer line, quick actions as chips (no ⋮ menu since 0.15.0) and the
  * converter keypad. Tapping a row's code opens a sheet from below to pick another: a grid of chips when there are few
  * (units), a search field and a list when there are many (currencies). [onBack] null: shown as a mode, with no header.
+ * While [loading] (the first download of the rates) the other rows show the silhouette of their amount instead of «—».
  */
 @Composable fun ConverterScreen(title: String, state: ConverterState, choices: List<Choice>, footer: String,
-    actions: List<Pair<String, () -> Unit>>, onBack: (() -> Unit)?, top: @Composable () -> Unit = {}) {
+    actions: List<Pair<String, () -> Unit>>, onBack: (() -> Unit)?, loading: Boolean = false, top: @Composable () -> Unit = {}) {
     var picking by remember { mutableStateOf<Int?>(null) }
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().padding(16.dp)) {
         if (onBack != null) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -60,7 +62,8 @@ data class Choice(val code: String, val name: String, val badge: String)
                     Text(state.codes[row], fontSize = 18.sp)
                     Icon(Icons.Outlined.UnfoldMore, stringResource(R.string.choose), Modifier.padding(start = 2.dp).size(18.dp), tint = CalcColors.Muted)
                 }
-                Text(state.shown(row), Modifier.weight(1f).padding(start = 12.dp), fontSize = 30.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis,
+                if (loading && !active) FamiliaSkeleton(Modifier.weight(1f).padding(start = 48.dp).height(28.dp))
+                else Text(state.shown(row), Modifier.weight(1f).padding(start = 12.dp), fontSize = 30.sp, maxLines = 1, overflow = TextOverflow.StartEllipsis,
                     textAlign = TextAlign.End, color = if (active) CalcColors.Accent else CalcColors.Text, style = TABULAR)
             }
         }

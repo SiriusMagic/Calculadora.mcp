@@ -27,6 +27,7 @@ import com.zirakusa.calculadora.engine.Gauge
 import com.zirakusa.calculadora.engine.Phase
 import com.zirakusa.calculadora.engine.VoltageDrop
 import com.zirakusa.calculadora.ui.CalcColors
+import com.zirakusa.familia.ui.FamiliaFieldError
 
 /** What the person typed; the result follows it live (null while something is missing or out of range). */
 class VoltageDropState {
@@ -46,6 +47,9 @@ class VoltageDropState {
     /** The factor in use: 1 while the switch is off; null when it is on and not a number from 0,1 to 1. */
     val powerFactor: Double? get() = if (!usePowerFactor) 1.0
         else VoltageDrop.parse(powerFactorText)?.takeIf { it >= VoltageDrop.MIN_POWER_FACTOR && it <= 1.0 }
+
+    /** The factor is typed but not a number from 0,1 to 1: its field turns red with the rule under it. */
+    val powerFactorWrong: Boolean get() = usePowerFactor && powerFactorText.isNotBlank() && powerFactor == null
 
     /** Turning it on the first time offers a usual motor value, so the result does not vanish. */
     fun switchPowerFactor(on: Boolean) { usePowerFactor = on; if (on && powerFactorText.isBlank()) powerFactorText = "0,85" }
@@ -109,7 +113,10 @@ object DropColors {
         Switch(state.usePowerFactor, null, colors = SwitchDefaults.colors(checkedTrackColor = CalcColors.Accent,
             checkedThumbColor = CalcColors.OnAccent))
     }
-    if (state.usePowerFactor) ProField(state.powerFactorText, { state.powerFactorText = it }, R.string.vd_power_factor_hint, "fp")
+    if (state.usePowerFactor) {
+        ProField(state.powerFactorText, { state.powerFactorText = it }, R.string.vd_power_factor_hint, "fp", isError = state.powerFactorWrong)
+        FamiliaFieldError(if (state.powerFactorWrong) stringResource(R.string.vd_pf_invalid) else null)
+    }
 }
 
 @Composable fun gaugeLabel(g: Gauge) = "${g.awg} AWG · ${g.mm2.replace('.', ',')} mm²"

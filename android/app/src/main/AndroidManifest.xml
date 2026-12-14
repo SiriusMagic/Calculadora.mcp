@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Only the exchange rates (one fixed address, see data/RatesSource.kt). The tools reach Arka over IPC, never the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- «Sin conexión» over «Conversor de divisas» (a normal permission, no prompt). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Floating window over other apps, kept alive by a foreground service while it is open. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

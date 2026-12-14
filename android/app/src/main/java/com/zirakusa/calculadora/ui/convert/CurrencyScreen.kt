@@ -1,9 +1,20 @@
 package com.zirakusa.calculadora.ui.convert
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.data.RatesSource
+import com.zirakusa.calculadora.ui.CalcColors
+import com.zirakusa.familia.ui.FamiliaErrorState
+import com.zirakusa.familia.ui.FamiliaOfflineBanner
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Currency
@@ -28,6 +39,19 @@ import java.util.Locale
     LaunchedEffect(state.codes) { source.chosen = state.codes }
     fun refresh() = scope.launch { source.refresh().onSuccess { rates = it; failed = false }.onFailure { failed = true } }
     LaunchedEffect(Unit) { if (rates == null || System.currentTimeMillis() / 1000 - rates!!.updatedAt > 12 * 3600) refresh() }
+    val view = RatesView.of(rates != null, failed)
+    // No rates on the phone and the download failed: say so, with «Volver» and «Reintentar», instead of rows of «—».
+    if (view == RatesView.FAILED) {
+        // As a mode (no onBack), «Volver» does what the system Back does there: back to Calcular.
+        val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+        val back: () -> Unit = onBack ?: { dispatcher?.onBackPressed(); Unit }
+        Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding()) {
+            FamiliaOfflineBanner()
+            FamiliaErrorState(back, title = stringResource(R.string.rates_error_title), message = stringResource(R.string.rates_none),
+                icon = Icons.Outlined.CloudOff, onRetry = { failed = false; refresh() })
+        }
+        return
+    }
     val codes = rates?.let { listOf(it.base) + it.rates.keys }?.distinct()?.sorted() ?: listOf("USD", "EUR")
     val footer = when {
         rates == null && failed -> stringResource(R.string.rates_none)
@@ -37,7 +61,15 @@ import java.util.Locale
     }
     ConverterScreen(stringResource(R.string.currency), state, codes.map { Choice(it, currencyName(it), flag(it)) }, footer,
         listOf(stringResource(R.string.rates_refresh) to { refresh(); Unit }, stringResource(R.string.rates_local) to { state.pick(0, local) }),
-        onBack)
+        onBack, top = { FamiliaOfflineBanner() }, loading = view == RatesView.LOADING)
+}
+
+/** What the currency screen shows: the rates (saved or new), their first download, or nothing to convert with after it failed. */
+enum class RatesView { READY, LOADING, FAILED;
+    companion object {
+        /** Saved rates always win (the converter works offline with them); without any, how the download is going. */
+        fun of(hasRates: Boolean, failed: Boolean) = when { hasRates -> READY; failed -> FAILED; else -> LOADING }
+    }
 }
 
 private fun currencyName(code: String) = runCatching { Currency.getInstance(code).getDisplayName(Locale.getDefault()) }.getOrDefault(code)

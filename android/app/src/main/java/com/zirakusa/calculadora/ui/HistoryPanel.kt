@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,12 +16,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zirakusa.calculadora.R
+import com.zirakusa.familia.ui.FamiliaEmptyState
 
 /** As on the phone: past calculations on the left (tap = reuse), the operators on the right, back and clear below. */
 @Composable fun HistoryPanel(state: CalculatorState, describe: (Key) -> String, modifier: Modifier, onClose: () -> Unit) {
     Row(modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f).fillMaxHeight()) {
-            if (state.history.isEmpty()) Text(stringResource(R.string.history_empty), Modifier.padding(8.dp).weight(1f), color = CalcColors.Muted)
+            if (state.history.isEmpty()) FamiliaEmptyState(Icons.Outlined.History, stringResource(R.string.history_empty_title),
+                stringResource(R.string.history_empty), Modifier.weight(1f))
             else LazyColumn(Modifier.weight(1f)) {
                 items(state.history) { entry ->
                     Column(Modifier.fillMaxWidth().clickable { state.reuse(entry); onClose() }.padding(vertical = 12.dp, horizontal = 4.dp)) {

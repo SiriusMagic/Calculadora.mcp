@@ -197,4 +197,6 @@
     <string name="cw_my_cables">Meine Kabel</string>
     <string name="cw_direct_meters_hint">z. B. 50</string>
     <string name="act_permission">Familienaktionen</string>
+    <string name="history_empty_title">Noch keine Rechnungen</string>
+    <string name="rates_error_title">Keine Wechselkurse</string>
 </resources>

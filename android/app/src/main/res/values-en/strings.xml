@@ -197,4 +197,6 @@
     <string name="cw_my_cables">My cables</string>
     <string name="cw_direct_meters_hint">E.g. 50</string>
     <string name="act_permission">Family actions</string>
+    <string name="history_empty_title">No calculations yet</string>
+    <string name="rates_error_title">No exchange rates</string>
 </resources>
