@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
                             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                 repeat(3) { col ->
                                     val color = when { row == 2 && col == 2 -> CalcColors.Accent; col == 2 -> spec.operator; else -> spec.number }
-                                    Box(Modifier.size(13.dp).clip(CircleShape).background(color))
+                                    Box(Modifier.size(13.dp).clip(RoundedCornerShape(4.dp)).background(color))
                                 }
                             }
                         }

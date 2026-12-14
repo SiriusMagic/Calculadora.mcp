@@ -24,13 +24,13 @@ import com.zirakusa.calculadora.R
 import com.zirakusa.calculadora.ui.CalcColors
 import com.zirakusa.calculadora.ui.Round
 
-/** The frame every Profesiones tool shares: back, title, trade, and a compact scrolling form. */
-@Composable internal fun ProFrame(title: Int, trade: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
+/** The frame every Profesiones tool shares: back, title, trade, and a compact scrolling form. [onBack] null: no back (a mode). */
+@Composable internal fun ProFrame(title: Int, trade: Int, onBack: (() -> Unit)?, content: @Composable ColumnScope.() -> Unit) =
     Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding().imePadding().padding(horizontal = 16.dp)
         .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Round(Icons.AutoMirrored.Outlined.ArrowBack, R.string.back, onClick = onBack)
-            Column(Modifier.padding(start = 16.dp)) {
+            if (onBack != null) Round(Icons.AutoMirrored.Outlined.ArrowBack, R.string.back, onClick = onBack)
+            Column(Modifier.padding(start = if (onBack != null) 16.dp else 4.dp)) {
                 Text(stringResource(title), fontSize = 22.sp)
                 Text(stringResource(trade), color = CalcColors.Muted, fontSize = 13.sp)
             }

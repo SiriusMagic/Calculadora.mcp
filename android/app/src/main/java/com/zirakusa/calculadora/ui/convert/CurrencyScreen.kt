@@ -1,5 +1,6 @@
 package com.zirakusa.calculadora.ui.convert
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,8 +21,11 @@ import java.util.Currency
 import java.util.Date
 import java.util.Locale
 
-/** Conversor de divisas: three currencies, rates kept offline, «Actualizar tasa de cambio» and «moneda local». */
-@Composable fun CurrencyScreen(source: RatesSource, onBack: () -> Unit) {
+/**
+ * Conversor de divisas: three currencies, rates kept offline, «Actualizar tasa de cambio» and «moneda local» (as chips).
+ * [onBack] null: shown as a mode, under the rail.
+ */
+@Composable fun CurrencyScreen(source: RatesSource, onBack: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
     var rates by remember { mutableStateOf(source.cached()) }
     var failed by remember { mutableStateOf(false) }
@@ -38,9 +42,11 @@ import java.util.Locale
     val view = RatesView.of(rates != null, failed)
     // No rates on the phone and the download failed: say so, with «Volver» and «Reintentar», instead of rows of «—».
     if (view == RatesView.FAILED) {
+        // As a mode (no onBack), «Volver» does what the system Back does there: back to Calcular.
+        val dispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
         Column(Modifier.fillMaxSize().background(CalcColors.Background).systemBarsPadding()) {
             FamiliaOfflineBanner()
-            FamiliaErrorState(onBack, title = stringResource(R.string.rates_error_title), message = stringResource(R.string.rates_none),
+            FamiliaErrorState(onBack ?: { dispatcher?.onBackPressed() }, title = stringResource(R.string.rates_error_title), message = stringResource(R.string.rates_none),
                 icon = Icons.Outlined.CloudOff, onRetry = { failed = false; refresh() })
         }
         return

@@ -47,8 +47,8 @@ enum class Profession(val title: Int, val icon: ImageVector, val tools: List<Pro
     ProTool.CABLE_WEIGHT -> CableWeightScreen(onBack = onBack)
 }
 
-/** «Profesiones»: one clean card per trade, side by side, each with its tools. */
-@Composable fun ProfessionsScreen(onTool: (ProTool) -> Unit, onBack: () -> Unit) =
+/** «Profesiones»: one clean card per trade, side by side, each with its tools. [onBack] null: shown as the Oficios mode. */
+@Composable fun ProfessionsScreen(onTool: (ProTool) -> Unit, onBack: (() -> Unit)? = null) =
     ProFrame(R.string.menu_professions, R.string.pro_intro, onBack) {
         ProGrid(Profession.entries) { profession, modifier -> TradeCard(profession, onTool, modifier) }
     }

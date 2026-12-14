@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performScrollTo
@@ -23,7 +25,8 @@ import com.zirakusa.calculadora.data.HistoryStore
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorScreen
 import com.zirakusa.calculadora.ui.CalculatorState
-import com.zirakusa.calculadora.ui.MenuSheet
+import com.zirakusa.calculadora.ui.Mode
+import com.zirakusa.calculadora.ui.ModesScreen
 import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropState
@@ -68,18 +71,15 @@ class ScreenshotsTest {
 
     @Test fun keypadScientificAndHistory() {
         val state = CalculatorState(store)
-        var menu = 0
-        var shortcut = ""
-        compose.setContent { CalcTheme { CalculatorScreen(state, {}, { menu++ }, listOf("Conversor de divisas" to { shortcut = "currency" })) } }
+        var floated = 0
+        compose.setContent { CalcTheme { CalculatorScreen(state, { floated++ }) } }
+        // The tape: the last calculation, small, above the display.
+        compose.onNodeWithText("720+100 = 820").assertExists()
         listOf("1", "2", "×", "3", "+", "4").forEach { compose.onNodeWithText(it).performClick() }
         compose.onNodeWithText("= 40").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-keypad.png")
-        // Only three buttons on top: ☰, history and the floating window.
-        compose.onNodeWithContentDescription("Menú").performClick(); assertEquals(1, menu)
-        compose.onNodeWithContentDescription("Ventana flotante").assertExists()
-        // A long press on Σ shows the shortcuts.
-        compose.onNodeWithContentDescription("Científica").performTouchInput { longClick() }
-        compose.onNodeWithText("Conversor de divisas").performClick(); assertEquals("currency", shortcut)
+        // Only two buttons on top (the menu became the mode rail): history and the floating window.
+        compose.onNodeWithContentDescription("Ventana flotante").performClick(); assertEquals(1, floated)
         compose.onNodeWithContentDescription("Científica").performClick()
         compose.onNodeWithText("sin").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-scientific.png")
@@ -91,7 +91,7 @@ class ScreenshotsTest {
     /** An empty history says what will appear there instead of a lone grey line. */
     @Test fun emptyHistory() {
         val empty = object : HistoryStore { override fun read() = emptyList<Entry>(); override fun write(entries: List<Entry>) {} }
-        compose.setContent { CalcTheme { CalculatorScreen(CalculatorState(empty), {}, {}) } }
+        compose.setContent { CalcTheme { CalculatorScreen(CalculatorState(empty), {}) } }
         compose.onNodeWithContentDescription("Historial").performClick()
         compose.onNodeWithText("Aún no hay cálculos").assertExists()
         compose.onNodeWithText("Aquí aparecerán tus cálculos.").assertExists()
@@ -102,7 +102,7 @@ class ScreenshotsTest {
     @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
     @Test fun landscapeIsScientific() {
         val state = CalculatorState(store)
-        compose.setContent { CalcTheme { CalculatorScreen(state, {}, {}) } }
+        compose.setContent { CalcTheme { CalculatorScreen(state, {}) } }
         assertEquals(false, state.scientific)
         listOf("sin", "π", "7", "=").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
         listOf("2", "×", "π").forEach { compose.onNodeWithText(it).performClick() }
@@ -119,18 +119,30 @@ class ScreenshotsTest {
         onView(isRoot()).captureRoboImage("build/screenshots/calc-units.png")
     }
 
-    @Test fun sideMenu() {
-        var went = ""
-        compose.setContent { CalcTheme { MenuSheet { went = it } } }
-        listOf("Herramientas".uppercase(), "Profesiones".uppercase(), "Electricidad", "Electrónica", "Todas las profesiones", "Conexión IPC con Gateway Hub", "Ajustes",
-            "Conversor de unidades").forEach {
-            compose.onNodeWithText(it).assertExists()
-        }
-        onView(isRoot()).captureRoboImage("build/screenshots/calc-menu.png")
-        compose.onNodeWithText("Caída de tensión").performClick()
-        assertEquals("pro/voltage_drop", went)
-        compose.onNodeWithText("Todas las profesiones").performClick()
-        assertEquals("professions", went)
+    /** The four modes on the rail (no side menu since 0.15.0): a tap or a swipe changes the page; ⚙ opens Ajustes. */
+    @Test fun modeRail() {
+        var settled = Mode.CALC
+        var settings = 0
+        val state = CalculatorState(store)
+        compose.setContent { CalcTheme { ModesScreen(Mode.CALC, { settled = it }, { settings++ }) { page ->
+            if (page == Mode.CALC) CalculatorScreen(state, {}) else Text("página ${page.name}")
+        } } }
+        listOf("Calcular", "Divisas", "Unidades", "Oficios").forEach { compose.onNodeWithText(it).assertExists() }
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-modes.png")
+        compose.onNodeWithText("Unidades").performClick()
+        compose.waitForIdle()
+        assertEquals(Mode.UNITS, settled)
+        compose.onNodeWithText("página UNITS").assertExists()
+        compose.onNodeWithContentDescription("Ajustes").performClick(); assertEquals(1, settings)
+    }
+
+    /** The code of a row opens a sheet from below (no drop-down list): chips for the few units of a category. */
+    @Test fun unitPickerSheet() {
+        compose.setContent { CalcTheme { UnitsScreen() } }
+        compose.onAllNodesWithContentDescription("Elegir").onFirst().performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithText("Elegir").onFirst().assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-units-picker.png")
     }
 
     @Test fun professionCards() {
