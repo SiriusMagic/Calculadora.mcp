@@ -1,4 +1,4 @@
-## Sin publicar
+# Calculadora 0.15.1: estados y errores
 
 - **Divisas sin conexión:** franja «Sin conexión» arriba mientras el teléfono no tiene internet.
 - **Divisas, primera descarga:** mientras llegan las tasas, las filas muestran la silueta de su cantidad en vez de «—».
