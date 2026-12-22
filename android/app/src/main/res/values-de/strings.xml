@@ -38,7 +38,6 @@
     <string name="unit_data">Daten</string>
     <string name="unit_time">Zeit</string>
     <!-- Los cuatro modos del riel (0.15.0) y la hoja para elegir -->
-    <string name="mode_calc">Rechnen</string>
     <string name="mode_currency">Währung</string>
     <string name="mode_units">Einheiten</string>
     <string name="mode_trades">Berufe</string>
@@ -150,7 +149,7 @@
         <item quantity="one">%d Rechnung auf diesem Handy gespeichert.</item>
         <item quantity="other">%d Rechnungen auf diesem Handy gespeichert.</item>
     </plurals>
-    <string name="privacy_text">Calculadora speichert Verlauf und Einstellungen nur auf diesem Telefon. Das Internet wird nur genutzt, um Wechselkurse zu aktualisieren (von einer festen Adresse, ohne deine Rechnungen zu senden), und für den MCP-Modus, wenn du ihn in Arka einschaltest.</string>
+    <string name="privacy_text">Calculadora speichert Verlauf und Einstellungen nur auf diesem Telefon. Das Internet wird nur genutzt, um Wechselkurse zu aktualisieren (von einer festen Adresse, ohne deine Rechnungen zu senden). Dein Standort wird nie abgefragt: die lokale Währung ergibt sich aus Sprache und Region des Telefons. Wenn du in den Einstellungen die IPC-Verbindung mit Gateway Hub einschaltest, kann Arka die Werkzeuge des Rechners im Telefon nutzen, ohne Internet.</string>
     <string name="pro_cable_weight">Kabelmeter nach Gewicht</string>
     <string name="pro_cable_weight_hint">Meter auf der Rolle nach Gewicht, je Marke</string>
     <string name="cw_cable">Kabel (Marke und Modell)</string>
@@ -199,4 +198,19 @@
     <string name="act_permission">Familienaktionen</string>
     <string name="history_empty_title">Noch keine Rechnungen</string>
     <string name="rates_error_title">Keine Wechselkurse</string>
+    <string name="key_open_paren">Klammer öffnen</string>
+    <string name="key_close_paren">Klammer schließen</string>
+    <string name="key_inv">Umkehrfunktionen</string>
+    <string name="key_angle">Zwischen Grad und Bogenmaß wechseln</string>
+    <string name="key_sign">Vorzeichen ändern</string>
+    <string name="error_undefined">Nicht definiert</string>
+    <string name="error_too_long">Die Rechnung ist zu lang</string>
+    <string name="copy">Kopieren</string>
+    <string name="paste">Einfügen</string>
+    <string name="history_use_result">Dieses Ergebnis verwenden</string>
+    <string name="converter_full">Höchstens 15 Ziffern</string>
+    <string name="rates_factory">Ungefähre eingebaute Kurse vom %1$s. Aktualisiere für die heutigen.</string>
+    <string name="picker_recent">Zuletzt verwendet</string>
+    <string name="locked_note">Telefon gesperrt: nur Rechnen, kein Verlauf.</string>
+    <string name="locked_open">Entsperren und öffnen</string>
 </resources>

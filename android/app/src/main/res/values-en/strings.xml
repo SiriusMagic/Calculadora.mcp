@@ -38,7 +38,6 @@
     <string name="unit_data">Data</string>
     <string name="unit_time">Time</string>
     <!-- Los cuatro modos del riel (0.15.0) y la hoja para elegir -->
-    <string name="mode_calc">Calculate</string>
     <string name="mode_currency">Currency</string>
     <string name="mode_units">Units</string>
     <string name="mode_trades">Trades</string>
@@ -150,7 +149,7 @@
         <item quantity="one">%d calculation saved on this phone.</item>
         <item quantity="other">%d calculations saved on this phone.</item>
     </plurals>
-    <string name="privacy_text">Calculadora keeps the history and settings only on this phone. It uses the internet only to update exchange rates (from one fixed address, without sending your calculations) and for MCP mode, if you turn it on in Arka.</string>
+    <string name="privacy_text">Calculadora keeps the history and settings only on this phone. It uses the internet only to update exchange rates (from one fixed address, without sending your calculations). It never asks for your location: the local currency comes from the phone\'s language and region. If you turn on the IPC connection with Gateway Hub in Settings, Arka can use the calculator\'s tools inside the phone, without the internet.</string>
     <string name="pro_cable_weight">Cable metres by weight</string>
     <string name="pro_cable_weight_hint">Metres on the roll from its weight, by brand</string>
     <string name="cw_cable">Cable (brand and model)</string>
@@ -199,4 +198,19 @@
     <string name="act_permission">Family actions</string>
     <string name="history_empty_title">No calculations yet</string>
     <string name="rates_error_title">No exchange rates</string>
+    <string name="key_open_paren">Open parenthesis</string>
+    <string name="key_close_paren">Close parenthesis</string>
+    <string name="key_inv">Inverse functions</string>
+    <string name="key_angle">Switch between degrees and radians</string>
+    <string name="key_sign">Change the sign</string>
+    <string name="error_undefined">Undefined</string>
+    <string name="error_too_long">The calculation is too long</string>
+    <string name="copy">Copy</string>
+    <string name="paste">Paste</string>
+    <string name="history_use_result">Use this result</string>
+    <string name="converter_full">15 digits at most</string>
+    <string name="rates_factory">Approximate built-in rates from %1$s. Refresh to use today\'s.</string>
+    <string name="picker_recent">Used recently</string>
+    <string name="locked_note">Phone locked: sums only, no history.</string>
+    <string name="locked_open">Unlock and open</string>
 </resources>

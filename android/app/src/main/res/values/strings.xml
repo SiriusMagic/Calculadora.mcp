@@ -38,7 +38,6 @@
     <string name="unit_data">Datos</string>
     <string name="unit_time">Tiempo</string>
     <!-- Los cuatro modos del riel (0.15.0) y la hoja para elegir -->
-    <string name="mode_calc">Calcular</string>
     <string name="mode_currency">Divisas</string>
     <string name="mode_units">Unidades</string>
     <string name="mode_trades">Oficios</string>
@@ -151,7 +150,7 @@
         <item quantity="many">%d cálculos guardados en este teléfono.</item>
         <item quantity="other">%d cálculos guardados en este teléfono.</item>
     </plurals>
-    <string name="privacy_text">Calculadora guarda el historial y los ajustes solo en este teléfono. Usa internet únicamente para actualizar las tasas de cambio (desde una dirección fija, sin enviar tus cálculos) y para el Modo MCP, si lo activas en Arka.</string>
+    <string name="privacy_text">Calculadora guarda el historial y los ajustes solo en este teléfono. Usa internet únicamente para actualizar las tasas de cambio (desde una dirección fija, sin enviar tus cálculos). No pide tu ubicación: la moneda local sale del idioma y la región del teléfono. Si activas la Conexión IPC con Gateway Hub en Ajustes, Arka puede usar las herramientas de la calculadora dentro del teléfono, sin pasar por internet.</string>
     <string name="pro_cable_weight">Metros de cable por peso</string>
     <string name="pro_cable_weight_hint">Metros del rollo según su peso, por marca</string>
     <string name="cw_cable">Cable (marca y modelo)</string>
@@ -200,4 +199,19 @@
     <string name="act_permission">Acciones de la familia</string>
     <string name="history_empty_title">Aún no hay cálculos</string>
     <string name="rates_error_title">No hay tasas de cambio</string>
+    <string name="key_open_paren">Abrir paréntesis</string>
+    <string name="key_close_paren">Cerrar paréntesis</string>
+    <string name="key_inv">Funciones inversas</string>
+    <string name="key_angle">Cambiar entre grados y radianes</string>
+    <string name="key_sign">Cambiar el signo</string>
+    <string name="error_undefined">No está definido</string>
+    <string name="error_too_long">La operación es demasiado larga</string>
+    <string name="copy">Copiar</string>
+    <string name="paste">Pegar</string>
+    <string name="history_use_result">Usar este resultado</string>
+    <string name="converter_full">Máximo 15 cifras</string>
+    <string name="rates_factory">Tasas de fábrica aproximadas del %1$s. Actualiza para usar las de hoy.</string>
+    <string name="picker_recent">Usadas hace poco</string>
+    <string name="locked_note">Con el teléfono bloqueado: solo cuentas, sin historial.</string>
+    <string name="locked_open">Desbloquear y abrir</string>
 </resources>

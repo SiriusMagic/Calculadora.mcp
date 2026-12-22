@@ -38,7 +38,6 @@
     <string name="unit_data">Données</string>
     <string name="unit_time">Temps</string>
     <!-- Los cuatro modos del riel (0.15.0) y la hoja para elegir -->
-    <string name="mode_calc">Calculer</string>
     <string name="mode_currency">Devises</string>
     <string name="mode_units">Unités</string>
     <string name="mode_trades">Métiers</string>
@@ -151,7 +150,7 @@
         <item quantity="many">%d calculs enregistrés sur ce téléphone.</item>
         <item quantity="other">%d calculs enregistrés sur ce téléphone.</item>
     </plurals>
-    <string name="privacy_text">Calculadora garde l\'historique et les réglages uniquement sur ce téléphone. Elle n\'utilise internet que pour mettre à jour les taux de change (depuis une adresse fixe, sans envoyer tes calculs) et pour le mode MCP, si tu l\'actives dans Arka.</string>
+    <string name="privacy_text">Calculadora garde l\'historique et les réglages uniquement sur ce téléphone. Elle n\'utilise internet que pour mettre à jour les taux de change (depuis une adresse fixe, sans envoyer tes calculs). Elle ne demande pas ta position : la devise locale vient de la langue et de la région du téléphone. Si tu actives la connexion IPC avec Gateway Hub dans les Réglages, Arka peut utiliser les outils de la calculatrice dans le téléphone, sans passer par internet.</string>
     <string name="pro_cable_weight">Mètres de câble au poids</string>
     <string name="pro_cable_weight_hint">Mètres du rouleau selon son poids, par marque</string>
     <string name="cw_cable">Câble (marque et modèle)</string>
@@ -200,4 +199,19 @@
     <string name="act_permission">Actions de la famille</string>
     <string name="history_empty_title">Aucun calcul pour le moment</string>
     <string name="rates_error_title">Aucun taux de change</string>
+    <string name="key_open_paren">Ouvrir la parenthèse</string>
+    <string name="key_close_paren">Fermer la parenthèse</string>
+    <string name="key_inv">Fonctions inverses</string>
+    <string name="key_angle">Basculer entre degrés et radians</string>
+    <string name="key_sign">Changer le signe</string>
+    <string name="error_undefined">Non défini</string>
+    <string name="error_too_long">Le calcul est trop long</string>
+    <string name="copy">Copier</string>
+    <string name="paste">Coller</string>
+    <string name="history_use_result">Utiliser ce résultat</string>
+    <string name="converter_full">15 chiffres au maximum</string>
+    <string name="rates_factory">Taux intégrés approximatifs du %1$s. Actualisez pour ceux du jour.</string>
+    <string name="picker_recent">Utilisées récemment</string>
+    <string name="locked_note">Téléphone verrouillé : calculs seulement, sans historique.</string>
+    <string name="locked_open">Déverrouiller et ouvrir</string>
 </resources>

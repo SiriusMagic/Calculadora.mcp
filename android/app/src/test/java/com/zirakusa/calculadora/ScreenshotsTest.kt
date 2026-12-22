@@ -25,8 +25,10 @@ import com.zirakusa.calculadora.data.HistoryStore
 import com.zirakusa.calculadora.ui.CalcTheme
 import com.zirakusa.calculadora.ui.CalculatorScreen
 import com.zirakusa.calculadora.ui.CalculatorState
-import com.zirakusa.calculadora.ui.Mode
-import com.zirakusa.calculadora.ui.ModesScreen
+import com.zirakusa.calculadora.ui.Place
+import com.zirakusa.calculadora.ui.convert.Choice
+import com.zirakusa.calculadora.ui.convert.PickerSheet
+import com.zirakusa.calculadora.tile.LockedCalculator
 import com.zirakusa.calculadora.ui.convert.UnitsScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropScreen
 import com.zirakusa.calculadora.ui.pro.VoltageDropState
@@ -86,6 +88,42 @@ class ScreenshotsTest {
         compose.onNodeWithContentDescription("Historial").performClick()
         compose.onNodeWithText("720+100").assertExists()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-history.png")
+        // A tap on a result puts it at the cursor (the expression is «12×3+4», so it is added after the 4… times).
+        compose.onNodeWithText("820").performClick()
+        assertEquals("12×3+4×820", state.expression)
+        // «Borrar todo» asks first; cancelling keeps everything.
+        compose.onNodeWithContentDescription("Historial").performClick()
+        compose.onNodeWithContentDescription("Borrar todo").performClick()
+        compose.onNodeWithText("¿Borrar el historial?").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-history-confirm.png")
+        compose.onNodeWithText("Cancelar").performClick()
+        assertEquals(3, state.history.size)
+        compose.onNodeWithContentDescription("Borrar todo").performClick()
+        compose.onNodeWithText("Borrar todo").performClick()
+        assertEquals(0, state.history.size)
+        compose.onNodeWithText("Aún no hay cálculos").assertExists()
+    }
+
+    /** The expression has a cursor: a long press offers «Copiar» and «Pegar»; holding ⌫ clears everything. */
+    @Test fun copyPasteAndLongBack() {
+        val state = CalculatorState(store)
+        compose.setContent { CalcTheme { CalculatorScreen(state, {}) } }
+        listOf("1", "2").forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithText("12").performTouchInput { longClick() }
+        compose.onNodeWithText("Copiar").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-copy-paste.png")
+        compose.onNodeWithText("Copiar").performClick()
+        val clipboard = org.robolectric.RuntimeEnvironment.getApplication().getSystemService(android.content.ClipboardManager::class.java)
+        compose.waitForIdle()
+        assertEquals("12", clipboard.primaryClip?.getItemAt(0)?.text.toString())
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("x", "3 + 4"))
+        compose.onNodeWithText("12").performTouchInput { longClick() }
+        compose.onNodeWithText("Pegar").performClick()
+        compose.waitForIdle()
+        assertEquals("123+4", state.expression)
+        compose.onNodeWithText("= 127").assertExists()
+        compose.onNodeWithContentDescription("Borrar uno").performTouchInput { longClick() }
+        assertEquals("", state.expression)
     }
 
     /** An empty history says what will appear there instead of a lone grey line. */
@@ -98,13 +136,14 @@ class ScreenshotsTest {
         onView(isRoot()).captureRoboImage("build/screenshots/calc-history-empty.png")
     }
 
-    /** Sideways it is always scientific: every key fits on the screen, as on the phone's own calculator. */
+    /** Sideways both keypads are on view (no switch key: «00» in its place), as on the phone's own calculator. */
     @Config(qualifiers = "es-w891dp-h411dp-land-xhdpi")
-    @Test fun landscapeIsScientific() {
+    @Test fun landscapeShowsBothKeypads() {
         val state = CalculatorState(store)
         compose.setContent { CalcTheme { CalculatorScreen(state, {}) } }
         assertEquals(false, state.scientific)
-        listOf("sin", "π", "7", "=").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        listOf("sin", "inv", "rad", "00", "7", "=").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        compose.onNodeWithContentDescription("Científica").assertDoesNotExist()
         listOf("2", "×", "π").forEach { compose.onNodeWithText(it).performClick() }
         compose.waitForIdle()
         onView(isRoot()).captureRoboImage("build/screenshots/calc-landscape.png")
@@ -112,28 +151,69 @@ class ScreenshotsTest {
         compose.onNodeWithText("= 6,28", substring = true).assertExists()
     }
 
+    /** A tablet shows both keypads standing up too; inv and rad change the keys. */
+    @Config(qualifiers = "es-sw800dp-w800dp-h1280dp-xhdpi")
+    @Test fun tabletShowsBothKeypads() {
+        val state = CalculatorState(store)
+        compose.setContent { CalcTheme { CalculatorScreen(state, {}) } }
+        listOf("sin", "00", "7", "=").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
+        compose.onNodeWithText("inv").performClick()
+        compose.onNodeWithText("sin⁻¹").assertExists()
+        compose.onNodeWithText("rad").performClick()
+        compose.onNodeWithText("deg").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-tablet.png")
+    }
+
     @Test fun unitConverter() {
         compose.setContent { CalcTheme { UnitsScreen {} } }
         compose.onNodeWithText("Longitud").assertExists()
         compose.onNodeWithText("1000").assertExists()           // 1 km = 1000 m
+        compose.onNodeWithText("100.000").assertExists()        // and 100 000 cm: the third row, grouped
         onView(isRoot()).captureRoboImage("build/screenshots/calc-units.png")
+        // Temperatures take «±»: −40 °C is −40 °F.
+        compose.onNodeWithText("Temperatura").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("AC").performClick()
+        listOf("4", "0").forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithContentDescription("Cambiar el signo").performClick()
+        assertEquals(2, compose.onAllNodesWithText("−40").fetchSemanticsNodes().size)
+        compose.onNodeWithText("233,15").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-units-temperature.png")
     }
 
-    /** The four modes on the rail (no side menu since 0.15.0): a tap or a swipe changes the page; ⚙ opens Ajustes. */
-    @Test fun modeRail() {
-        var settled = Mode.CALC
-        var settings = 0
-        val state = CalculatorState(store)
-        compose.setContent { CalcTheme { ModesScreen(Mode.CALC, { settled = it }, { settings++ }) { page ->
-            if (page == Mode.CALC) CalculatorScreen(state, {}) else Text("página ${page.name}")
-        } } }
-        listOf("Calcular", "Divisas", "Unidades", "Oficios").forEach { compose.onNodeWithText(it).assertExists() }
-        onView(isRoot()).captureRoboImage("build/screenshots/calc-modes.png")
-        compose.onNodeWithText("Unidades").performClick()
+    /** The currency sheet: the codes used last on top and a row of initials that jumps the list. */
+    @Test fun currencyPickerWithRecents() {
+        var picked = ""
+        val choices = listOf("ARS", "BRL", "COP", "EUR", "GTQ", "MXN", "PEN", "USD", "CLP", "BOB", "CRC", "DOP", "HNL", "NIO", "PYG", "UYU", "JPY")
+            .map { Choice(it, it, "") }
+        compose.setContent { CalcTheme { PickerSheet(choices, "USD", listOf("MXN", "EUR"), { picked = it }) {} } }
         compose.waitForIdle()
-        assertEquals(Mode.UNITS, settled)
-        compose.onNodeWithText("página UNITS").assertExists()
-        compose.onNodeWithContentDescription("Ajustes").performClick(); assertEquals(1, settings)
+        compose.onNodeWithText("Usadas hace poco").assertExists()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-currency-picker.png")
+        compose.onAllNodesWithText("MXN").onFirst().performClick()
+        assertEquals("MXN", picked)
+    }
+
+    /** Over the lock screen: plain sums, no history, and the way to unlock. */
+    @Test fun lockedCalculator() {
+        var unlock = 0
+        val state = CalculatorState(store)
+        compose.setContent { CalcTheme { LockedCalculator(state) { unlock++ } } }
+        listOf("7", "×", "6").forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithText("= 42").assertExists()
+        compose.onNodeWithText("Con el teléfono bloqueado: solo cuentas, sin historial.").assertExists()
+        compose.onNodeWithContentDescription("Historial").assertDoesNotExist()
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-locked.png")
+        compose.onNodeWithText("Desbloquear y abrir").performClick(); assertEquals(1, unlock)
+    }
+
+    /** The top bar (as on the phone's calculator, with our own icons): each icon opens its screen. */
+    @Test fun topBarOpensEachScreen() {
+        val opened = mutableListOf<Place>()
+        compose.setContent { CalcTheme { CalculatorScreen(CalculatorState(store), {}) { opened += it } } }
+        listOf("Divisas", "Unidades", "Oficios", "Ajustes").forEach { compose.onNodeWithContentDescription(it).performClick() }
+        assertEquals(listOf(Place.CURRENCY, Place.UNITS, Place.TRADES, Place.SETTINGS), opened)
+        onView(isRoot()).captureRoboImage("build/screenshots/calc-top-bar.png")
     }
 
     /** The code of a row opens a sheet from below (no drop-down list): chips for the few units of a category. */

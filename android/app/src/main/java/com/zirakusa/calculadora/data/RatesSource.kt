@@ -36,6 +36,11 @@ class RatesSource(context: Context) {
         get() = prefs.getString("chosen", null)?.split(',')?.filter { it.length == 3 }.orEmpty()
         set(value) = prefs.edit { putString("chosen", value.joinToString(",")) }
 
+    /** Currencies picked last, newest first (up to 6), shown on top of the picker. */
+    var recent: List<String>
+        get() = prefs.getString("recent", null)?.split(',')?.filter { it.length == 3 }.orEmpty()
+        set(value) = prefs.edit { putString("recent", value.joinToString(",")) }
+
     companion object {
         const val URL_RATES = "https://open.er-api.com/v6/latest/USD"
         private const val MAX_BYTES = 200_000

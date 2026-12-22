@@ -77,6 +77,16 @@
         </activity-alias>
         <provider android:name=".mcp.HubLinkProvider" android:authorities="${applicationId}.hublink"
             android:exported="true" android:permission="com.zirakusa.gatewayhub.permission.LINK" />
+        <!-- The lock-screen calculator (from the tile while locked): plain sums, no history; out of the recent apps. -->
+        <activity android:name=".tile.LockedCalculatorActivity" android:exported="false" android:excludeFromRecents="true"
+            android:launchMode="singleTask" android:taskAffinity="" />
+        <!-- Quick Settings tile: opens the calculator and closes the shade. -->
+        <service android:name=".tile.CalcTileService" android:exported="true" android:label="@string/app_name"
+            android:icon="@drawable/ic_tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <service android:name=".floating.FloatingService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Floating calculator window shown over other apps while the user keeps it open" />
