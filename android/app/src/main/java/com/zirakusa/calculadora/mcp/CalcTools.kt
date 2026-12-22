@@ -1,6 +1,7 @@
 package com.zirakusa.calculadora.mcp
 
 import com.zirakusa.calculadora.data.Entry
+import com.zirakusa.calculadora.engine.Angle
 import com.zirakusa.calculadora.engine.CableMeasurement
 import com.zirakusa.calculadora.engine.CableProfile
 import com.zirakusa.calculadora.engine.CableWeight
@@ -11,6 +12,7 @@ import com.zirakusa.calculadora.engine.Gauge
 import com.zirakusa.calculadora.engine.LedColor
 import com.zirakusa.calculadora.engine.LedResistor
 import com.zirakusa.calculadora.engine.Phase
+import com.zirakusa.calculadora.engine.NumberStyle
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.engine.Units
 import com.zirakusa.calculadora.engine.VoltageDrop
@@ -19,6 +21,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
 import java.time.Instant
+import java.util.Locale
 
 /** What the tools read and change; the app gives the real one, tests a fake. */
 interface CalcData {
@@ -53,9 +56,13 @@ object CalcTools {
     private fun nums(d: String) = JSONObject().put("type", "array").put("minItems", 2).put("maxItems", 50).put("items", num("A number")).put("description", d)
 
     val all = listOf(
-        Tool("calc_evaluate", "Solve an expression exactly: + - * / (or × ÷ −), %, parentheses, ^, !, √, sin cos tan (degrees), ln, log, π, e. " +
-            "'100+10%' is 110 like a pocket calculator. Returns the result or an error code.", false,
-            schema("expression" to str("e.g. (12.5*4)+3^2 or 2×sin(30)"), required = listOf("expression"))),
+        Tool("calc_evaluate", "Solve an expression exactly: + - * / (or × ÷ −), %, parentheses, ^, !, √, sin cos tan and their inverses " +
+            "asin acos atan (or sin⁻¹…), ln, log, π, e; eˣ is e^x and 10ˣ is 10^x. Angles in degrees unless angle is 'rad'. " +
+            "'100+10%' is 110 like a pocket calculator. With locale (e.g. es, en-US) also returns the result as the screen writes it " +
+            "(grouped thousands). Returns the result or an error code (DOMAIN, DIVISION_BY_ZERO, UNDEFINED, TOO_BIG…).", false,
+            schema("expression" to str("e.g. (12.5*4)+3^2, 2×sin(30) or asin(0.5)"),
+                "angle" to JSONObject().put("type", "string").put("enum", JSONArray(listOf("deg", "rad"))).put("description", "deg (default) or rad"),
+                "locale" to str("Optional BCP 47 language tag for 'display', e.g. es, en-US, de"), required = listOf("expression"))),
         Tool("calc_add", "Add numbers.", false, schema("numbers" to nums("Numbers to add"), required = listOf("numbers"))),
         Tool("calc_subtract", "a − b.", false, schema("a" to num("Minuend"), "b" to num("Subtrahend"), required = listOf("a", "b"))),
         Tool("calc_multiply", "Multiply numbers.", false, schema("numbers" to nums("Numbers to multiply"), required = listOf("numbers"))),
@@ -66,7 +73,8 @@ object CalcTools {
         Tool("calc_sqrt", "Square root.", false, schema("x" to num("Number (0 or more)"), required = listOf("x"))),
         Tool("calc_history", "The calculator's history, newest first: what the user (or an AI) calculated.", false,
             schema("query" to str("Only entries containing this text"), "limit" to JSONObject().put("type", "integer").put("minimum", 1).put("maximum", 100))),
-        Tool("calc_convert_currency", "Convert money with the latest saved exchange rates (refreshed if older than a day).", false,
+        Tool("calc_convert_currency", "Convert money with the latest saved exchange rates (refreshed if older than a day). Before the " +
+            "first download the app's approximate built-in table is used and the reply says approximate=true.", false,
             schema("amount" to num("Amount"), "from" to str("ISO code, e.g. USD"), "to" to str("ISO code, e.g. EUR"), required = listOf("amount", "from", "to"))),
         Tool("calc_currencies", "Currency codes available for calc_convert_currency and when the rates were updated.", false, schema()),
         Tool("calc_convert_units", "Convert units: LENGTH, MASS, TEMPERATURE, AREA, VOLUME, SPEED, DATA, TIME (see calc_units).", false,
@@ -123,7 +131,15 @@ object CalcTools {
     suspend fun call(name: String, args: JSONObject, data: CalcData): JSONObject {
         if (all.none { it.name == name }) throw ToolFailure("UNKNOWN_TOOL", "No tool called $name.")
         return when (name) {
-            "calc_evaluate" -> solve(args.optString("expression").take(Calculator.MAX_LENGTH).ifBlank { throw bad("expression is required.") })
+            "calc_evaluate" -> {
+                val angle = if (args.has("angle")) Angle.of(args.optString("angle")) ?: throw bad("angle is deg or rad.") else Angle.DEG
+                val locale = if (args.has("locale")) args.optString("locale").trim().takeIf { LOCALE.matches(it) }?.let(Locale::forLanguageTag)
+                    ?.takeIf { it.language.isNotEmpty() } ?: throw bad("locale must be a language tag such as es or en-US.") else null
+                solve(args.optString("expression").take(Calculator.MAX_LENGTH).ifBlank { throw bad("expression is required.") }, angle).apply {
+                    put("angle", angle.name.lowercase())
+                    locale?.let { put("display", NumberStyle.of(it).result(getString("result"))) }
+                }
+            }
             "calc_add" -> solve(list(args).joinToString("+") { wrap(it) })
             "calc_multiply" -> solve(list(args).joinToString("*") { wrap(it) })
             "calc_subtract" -> solve("${wrap(n(args, "a"))}-${wrap(n(args, "b"))}")
@@ -136,6 +152,7 @@ object CalcTools {
                 val found = data.history().filter { query.isEmpty() || it.expression.contains(query) || it.result.contains(query) }
                 JSONObject().put("total", found.size).put("entries", JSONArray(found.take(args.optInt("limit", 20).coerceIn(1, 100)).map {
                     JSONObject().put("expression", it.expression).put("result", it.result).put("at", Instant.ofEpochMilli(it.at).toString())
+                        .apply { it.angle?.let { a -> put("angle", a.lowercase()) } }
                 }))
             }
             "calc_convert_currency" -> {
@@ -144,12 +161,12 @@ object CalcTools {
                 val value = rates.convert(BigDecimal(n(args, "amount")), from, to)
                     ?: throw ToolFailure("UNKNOWN_CURRENCY", "Unknown currency (see calc_currencies).")
                 JSONObject().put("amount", n(args, "amount")).put("from", from).put("to", to).put("result", Calculator.format(value))
-                    .put("ratesUpdated", Instant.ofEpochSecond(rates.updatedAt).toString())
+                    .put("ratesUpdated", Instant.ofEpochSecond(rates.updatedAt).toString()).put("approximate", rates.factory)
             }
             "calc_currencies" -> {
                 val rates = data.rates(fresh = false) ?: throw ToolFailure("NO_RATES", "No exchange rates yet: the phone needs internet once.")
                 JSONObject().put("base", rates.base).put("codes", JSONArray((listOf(rates.base) + rates.rates.keys).distinct().sorted()))
-                    .put("updated", Instant.ofEpochSecond(rates.updatedAt).toString())
+                    .put("updated", Instant.ofEpochSecond(rates.updatedAt).toString()).put("approximate", rates.factory)
             }
             "calc_convert_units" -> {
                 val category = runCatching { Category.valueOf(args.optString("category").trim().uppercase()) }
@@ -256,11 +273,12 @@ object CalcTools {
         else WeightUnit.of(args.optString("unit")) ?: throw bad("unit is lb or kg.")
     private inline fun <T> cable(block: () -> T): T = try { block() } catch (e: CalcError) { throw ToolFailure(e.code, e.message ?: e.code) }
 
-    private const val ALLOWED = "+-−*×/÷%^!√().,πe sincotalgq"
+    private const val ALLOWED = "+-−*×/÷%^!√().,πe sincotalgq⁻¹E"
 
-    private fun solve(expression: String): JSONObject = try {
-        JSONObject().put("expression", expression).put("result", Calculator.format(Calculator.evaluate(expression)))
+    private fun solve(expression: String, angle: Angle = Angle.DEG): JSONObject = try {
+        JSONObject().put("expression", expression).put("result", Calculator.format(Calculator.evaluate(expression, angle)))
     } catch (e: CalcError) { throw ToolFailure(e.code, e.message ?: e.code) }
+    private val LOCALE = Regex("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
 
     private fun bad(message: String) = ToolFailure("INVALID_ARGUMENT", message)
 

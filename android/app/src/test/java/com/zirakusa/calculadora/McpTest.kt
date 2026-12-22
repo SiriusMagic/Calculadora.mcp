@@ -188,4 +188,46 @@ class McpTest {
         assertEquals("UNKNOWN_CABLE", code("calc_cable_weight", JSONObject().put("brand", "Otra").put("gauge", 14).put("meters", 50)))
         assertEquals("UNKNOWN_CABLE", code("calc_cable_weight", JSONObject().put("brand", "Incable").put("gauge", 6).put("meters", 50)))
     }
+
+    /** calc_evaluate in radians or degrees, the inverses, eˣ/10ˣ, the screen's grouping by language, and bad arguments. */
+    @Test fun evaluateWithAnglesInversesAndLocale() {
+        val listed = rpc("tools/list").getJSONArray("tools")
+        val evaluate = (0 until listed.length()).map { listed.getJSONObject(it) }.first { it.getString("name") == "calc_evaluate" }
+        val props = evaluate.getJSONObject("inputSchema").getJSONObject("properties")
+        assertTrue(props.has("angle")); assertTrue(props.has("locale"))
+        assertTrue(evaluate.getJSONObject("annotations").getBoolean("readOnlyHint"))
+        assertEquals("30", ok("calc_evaluate", JSONObject().put("expression", "asin(0.5)")).getString("result"))
+        assertEquals("deg", ok("calc_evaluate", JSONObject().put("expression", "1+1")).getString("angle"))
+        val rad = ok("calc_evaluate", JSONObject().put("expression", "sin(π/6)").put("angle", "RAD"))
+        assertEquals("0.5", rad.getString("result")); assertEquals("rad", rad.getString("angle"))
+        assertEquals("1.570796326795", ok("calc_evaluate", JSONObject().put("expression", "sin⁻¹(1)").put("angle", "rad")).getString("result"))
+        assertEquals("1000", ok("calc_evaluate", JSONObject().put("expression", "10^(3)")).getString("result"))
+        assertEquals("1.234.567,5", ok("calc_evaluate", JSONObject().put("expression", "1234567+0.5").put("locale", "es")).getString("display"))
+        assertEquals("1,234,567.5", ok("calc_evaluate", JSONObject().put("expression", "1234567+0.5").put("locale", "en-US")).getString("display"))
+        assertFalse(ok("calc_evaluate", JSONObject().put("expression", "2+2")).has("display"))
+        // Bad arguments and domain errors.
+        assertEquals("INVALID_ARGUMENT", code("calc_evaluate", JSONObject().put("expression", "1").put("angle", "grad")))
+        assertEquals("INVALID_ARGUMENT", code("calc_evaluate", JSONObject().put("expression", "1").put("locale", "no es un idioma")))
+        assertEquals("INVALID_ARGUMENT", code("calc_evaluate", JSONObject().put("angle", "rad")))
+        assertEquals("DOMAIN", code("calc_evaluate", JSONObject().put("expression", "acos(2)")))
+        assertEquals("DOMAIN", code("calc_evaluate", JSONObject().put("expression", "tan(π/2)").put("angle", "rad")))
+        assertEquals("UNDEFINED", code("calc_evaluate", JSONObject().put("expression", "0/0")))
+        // The history says which unit a trigonometric entry used.
+        data.history = listOf(Entry("sin(30)", "0.5", 0, angle = "DEG"))
+        assertEquals("deg", ok("calc_history", JSONObject()).getJSONArray("entries").getJSONObject(0).getString("angle"))
+    }
+
+    /** New units through calc_convert_units / calc_units, and the approximate built-in rates before the first download. */
+    @Test fun newUnitsAndFactoryRates() {
+        assertEquals("-40", ok("calc_convert_units", JSONObject().put("value", -40).put("category", "temperature").put("from", "°C").put("to", "°F")).getString("result"))
+        assertEquals("491.67", ok("calc_convert_units", JSONObject().put("value", 0).put("category", "TEMPERATURE").put("from", "°C").put("to", "°R")).getString("result"))
+        assertTrue(ok("calc_units", JSONObject()).getJSONArray("VOLUME").toString().contains("gal imp"))
+        assertEquals("INVALID_ARGUMENT", code("calc_convert_units", JSONObject().put("value", "frío").put("category", "TEMPERATURE").put("from", "°C").put("to", "K")))
+        assertFalse(ok("calc_convert_currency", JSONObject().put("amount", 1).put("from", "USD").put("to", "EUR")).getBoolean("approximate"))
+        val factory = object : CalcData by data { override suspend fun rates(fresh: Boolean) = Rates.FACTORY }
+        val reply = JSONObject(CalcMcp.answer(JSONObject().put("jsonrpc", "2.0").put("id", 3).put("method", "tools/call")
+            .put("params", JSONObject().put("name", "calc_convert_currency").put("arguments", JSONObject().put("amount", 100).put("from", "USD").put("to", "EUR")))
+            .toString(), factory)!!).getJSONObject("result").getJSONObject("structuredContent")
+        assertEquals("88", reply.getString("result")); assertTrue(reply.getBoolean("approximate"))
+    }
 }

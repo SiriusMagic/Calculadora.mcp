@@ -5,6 +5,7 @@ import com.zirakusa.calculadora.BuildConfig
 import com.zirakusa.calculadora.data.CableStore
 import com.zirakusa.calculadora.data.Entry
 import com.zirakusa.calculadora.data.PrefsCableStore
+import com.zirakusa.calculadora.data.PrefsCalcMemory
 import com.zirakusa.calculadora.data.PrefsHistory
 import com.zirakusa.calculadora.data.RatesSource
 import com.zirakusa.calculadora.engine.CableProfile
@@ -87,10 +88,10 @@ object CalcMcp {
         override suspend fun rates(fresh: Boolean): Rates? {
             val saved = rates.cached()
             if (fresh && (saved == null || System.currentTimeMillis() / 1000 - saved.updatedAt > 86_400)) rates.refresh().getOrNull()?.let { return it }
-            return saved
+            return saved ?: Rates.FACTORY // approximate, and the reply says so
         }
         override fun type(expression: String, equals: Boolean): String? {
-            val result = java.util.concurrent.FutureTask { (screen ?: CalculatorState(history)).typeFromAi(expression, equals) }
+            val result = java.util.concurrent.FutureTask { (screen ?: CalculatorState(history, memory = PrefsCalcMemory(context))).typeFromAi(expression, equals) }
             onScreen { result.run() } // the screen's state lives on the main thread
             return result.get(5, java.util.concurrent.TimeUnit.SECONDS)
         }
