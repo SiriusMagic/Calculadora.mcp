@@ -7,11 +7,18 @@ import java.math.RoundingMode
 /** Why an expression has no result; [code] is stable (the MCP phase gives it to the AI as is). */
 class CalcError(val code: String, message: String) : Exception(message)
 
+/** The unit of the angles that sin, cos and tan take and their inverses give back. Remembered by the calculator. */
+enum class Angle { DEG, RAD;
+    val other get() = if (this == DEG) RAD else DEG
+    companion object { fun of(text: String?) = entries.firstOrNull { it.name.equals(text?.trim(), ignoreCase = true) } }
+}
+
 /**
  * Decimal arithmetic for what the keypad can type: numbers, + − × ÷, %, parentheses, unary minus and, in scientific
- * mode, ^, !, √, sin cos tan (degrees), ln, log, π and e. A small recursive-descent parser: nothing is ever executed
- * as code, and the input size and depth are capped. + − × ÷ and integer powers are exact; functions use doubles,
- * rounded to 15 significant digits (so sin(180) is 0, not 1.2E-16).
+ * mode, ^, !, √, sin cos tan and their inverses (asin acos atan, also written sin⁻¹…) in degrees or radians ([Angle]),
+ * ln, log, π and e (eˣ and 10ˣ are e^ and 10^). A small recursive-descent parser: nothing is ever executed as code, and
+ * the input size and depth are capped. + − × ÷ and integer powers are exact; functions use doubles, rounded to 15
+ * significant digits (so sin(180°) and sin(π) are 0, not 1.2E-16). Degrees are reduced modulo 360 exactly first.
  *
  * Grammar (^ binds tighter than × ÷, which bind tighter than + −):
  *   expr   := term (('+' | '-') term)*
@@ -19,19 +26,19 @@ class CalcError(val code: String, message: String) : Exception(message)
  *   unary  := '-' unary | power
  *   power  := postfix ('^' unary)?
  *   postfix:= primary ('%' | '!')*
- *   primary:= number | 'π' | 'e' | '(' expr ')' | ('sin'|'cos'|'tan'|'ln'|'log'|'√') primary
+ *   primary:= number ('E' [+-] digits)? | 'π' | 'e' | '(' expr ')' | (function) primary
  * «a + b%» and «a − b%» mean «a ± (a·b/100)», as on pocket calculators; elsewhere «b%» is b/100.
  */
 object Calculator {
-    const val MAX_LENGTH = 500
+    const val MAX_LENGTH = 3000
     private const val MAX_DEPTH = 50
     private val CONTEXT = MathContext(34, RoundingMode.HALF_EVEN)
 
-    fun evaluate(expression: String): BigDecimal {
+    fun evaluate(expression: String, angle: Angle = Angle.DEG): BigDecimal {
         val text = normalize(expression)
         if (text.isEmpty()) throw CalcError("EMPTY", "Escribe una operación.")
         if (text.length > MAX_LENGTH) throw CalcError("TOO_LONG", "La operación es demasiado larga.")
-        val parser = Parser(text)
+        val parser = Parser(text, angle)
         val value = parser.expr(0)
         if (!parser.done) throw CalcError("SYNTAX", "No se entiende «${text.substring(parser.pos)}».")
         return value.stripTrailingZeros().let { if (it.scale() < 0) it.setScale(0) else it }
@@ -45,13 +52,17 @@ object Calculator {
     }
 
     private val BIG = BigDecimal("1E21")
-    private val FUNCTIONS = listOf("sin", "cos", "tan", "ln", "log", "√")
+    private val FUNCTIONS = listOf("asin", "acos", "atan", "sin", "cos", "tan", "ln", "log", "√")
+    private val TRIG = Regex("sin|cos|tan")
 
-    /** Keypad symbols to plain ASCII; spaces and thousands separators are ignored. */
-    fun normalize(expression: String): String = expression.replace('×', '*').replace('÷', '/').replace('−', '-')
-        .replace(',', '.').filterNot { it.isWhitespace() }
+    /** True when the expression uses an angle (so the history marks it DEG or RAD). */
+    fun usesAngle(expression: String) = TRIG.containsMatchIn(expression)
 
-    private class Parser(val text: String) {
+    /** Keypad symbols to plain ASCII (sin⁻¹ is asin); spaces are ignored. */
+    fun normalize(expression: String): String = expression.replace("sin⁻¹", "asin").replace("cos⁻¹", "acos").replace("tan⁻¹", "atan")
+        .replace('×', '*').replace('÷', '/').replace('−', '-').replace(',', '.').filterNot { it.isWhitespace() }
+
+    private class Parser(val text: String, val angle: Angle) {
         var pos = 0
         val done get() = pos == text.length
 
@@ -77,6 +88,7 @@ object Calculator {
                 val times = text[pos++] == '*'
                 val right = unary(depth).value
                 operand = Operand(if (times) operand.value.multiply(right, CONTEXT) else {
+                    if (right.signum() == 0 && operand.value.signum() == 0) throw CalcError("UNDEFINED", "0 ÷ 0 no está definido.")
                     if (right.signum() == 0) throw CalcError("DIVISION_BY_ZERO", "No se puede dividir entre cero.")
                     operand.value.divide(right, CONTEXT)
                 }, false)
@@ -109,7 +121,7 @@ object Calculator {
             if (peek() == 'π') { pos++; return BigDecimal(Math.PI, CONTEXT) }
             FUNCTIONS.firstOrNull { text.startsWith(it, pos) }?.let { name ->
                 pos += name.length
-                return function(name, primary(depth + 1))
+                return function(name, primary(depth + 1), angle)
             }
             if (peek() == 'e') { pos++; return BigDecimal(Math.E, CONTEXT) }
             if (peek() == '(') {
@@ -124,6 +136,15 @@ object Calculator {
             val number = text.substring(start, pos)
             if (number.isEmpty()) throw CalcError("SYNTAX", "No se entiende «${text.substring(start)}».")
             if (number.count { it == '.' } > 1 || number == ".") throw CalcError("SYNTAX", "Número mal escrito: $number")
+            // A result shown as 1.2E+21 can be typed on: the exponent belongs to the number.
+            if (!done && peek() == 'E') {
+                var end = pos + 1
+                if (end < text.length && (text[end] == '+' || text[end] == '-')) end++
+                val digits = text.drop(end).takeWhile { it.isDigit() }
+                if (digits.isEmpty() || digits.length > 6) throw CalcError("SYNTAX", "Número mal escrito: ${text.substring(start)}")
+                pos = end + digits.length
+                return runCatching { BigDecimal(text.substring(start, pos)) }.getOrElse { throw CalcError("TOO_BIG", "El resultado es demasiado grande.") }
+            }
             return BigDecimal(number)
         }
 
@@ -152,24 +173,40 @@ object Calculator {
         return BigDecimal(result)
     }
 
-    private fun function(name: String, x: BigDecimal): BigDecimal {
+    private fun function(name: String, x: BigDecimal, angle: Angle): BigDecimal {
         val d = x.toDouble()
-        val radians = Math.toRadians(d)
+        if (name in setOf("sin", "cos", "tan")) {
+            // Degrees: reduced modulo 360 exactly, so sin(360000030) is still 0.5.
+            val reduced = if (angle == Angle.DEG) x.remainder(FULL_TURN).toDouble() else d
+            val radians = if (angle == Angle.DEG) Math.toRadians(reduced) else reduced
+            if (radians.isInfinite() || radians.isNaN()) throw CalcError("TOO_BIG", "El resultado es demasiado grande.")
+            return fromDouble(when (name) {
+                "sin" -> Math.sin(radians)
+                "cos" -> Math.cos(radians)
+                else -> {
+                    val pole = if (angle == Angle.DEG) Math.floorMod(Math.round(reduced * 1e9), Math.round(180e9)) == Math.round(90e9)
+                        else kotlin.math.abs(Math.cos(radians)) < 1e-12
+                    if (pole) throw CalcError("DOMAIN", "La tangente de 90° (π/2) no existe.") else Math.tan(radians)
+                }
+            }, dust = true)
+        }
+        val degrees = { r: Double -> if (angle == Angle.DEG) Math.toDegrees(r) else r }
         return fromDouble(when (name) {
-            "sin" -> Math.sin(radians)
-            "cos" -> Math.cos(radians)
-            "tan" -> if (Math.floorMod(Math.round(d * 1e9), Math.round(180e9)) == Math.round(90e9))
-                throw CalcError("DOMAIN", "La tangente de 90° no existe.") else Math.tan(radians)
+            "asin" -> if (d < -1 || d > 1) throw CalcError("DOMAIN", "El arcoseno es solo de −1 a 1.") else degrees(Math.asin(d))
+            "acos" -> if (d < -1 || d > 1) throw CalcError("DOMAIN", "El arcocoseno es solo de −1 a 1.") else degrees(Math.acos(d))
+            "atan" -> degrees(Math.atan(d))
             "ln" -> if (d <= 0) throw CalcError("DOMAIN", "El logaritmo es solo de números positivos.") else Math.log(d)
             "log" -> if (d <= 0) throw CalcError("DOMAIN", "El logaritmo es solo de números positivos.") else Math.log10(d)
             else -> if (d < 0) throw CalcError("DOMAIN", "La raíz de un número negativo no es real.") else Math.sqrt(d)
         })
     }
 
-    /** 15 significant digits; dust below 1E-14 is zero (so sin(180) is 0). */
-    private fun fromDouble(d: Double): BigDecimal {
+    private val FULL_TURN = BigDecimal(360)
+
+    /** 15 significant digits; with [dust] (sin, cos, tan) values below 1E-14 are zero, so sin(180°) and sin(π) are 0. */
+    private fun fromDouble(d: Double, dust: Boolean = false): BigDecimal {
         if (d.isNaN() || d.isInfinite()) throw CalcError("TOO_BIG", "El resultado es demasiado grande.")
-        if (kotlin.math.abs(d) < 1e-14) return BigDecimal.ZERO
+        if (d == 0.0 || (dust && kotlin.math.abs(d) < 1e-14)) return BigDecimal.ZERO
         return BigDecimal(d).round(MathContext(15, RoundingMode.HALF_EVEN))
     }
 }

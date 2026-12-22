@@ -5,8 +5,11 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 
-/** Exchange rates against [base] (1 base = rates[code]) and when the provider updated them (seconds). */
-data class Rates(val base: String, val rates: Map<String, BigDecimal>, val updatedAt: Long) {
+/**
+ * Exchange rates against [base] (1 base = rates[code]) and when the provider updated them (seconds). [factory]: the
+ * approximate table that ships with the app ([FACTORY]), used only until the first download works.
+ */
+data class Rates(val base: String, val rates: Map<String, BigDecimal>, val updatedAt: Long, val factory: Boolean = false) {
     fun has(code: String) = code == base || code in rates
 
     /** amount in [from] → [to]; null when a currency is unknown. */
@@ -19,6 +22,20 @@ data class Rates(val base: String, val rates: Map<String, BigDecimal>, val updat
     companion object {
         private val MC = MathContext(34, RoundingMode.HALF_EVEN)
         private val CODE = Regex("^[A-Z]{3}$")
+
+        /**
+         * Our own rounded reference table (units per US dollar, around 1 June 2025), so the converter works before the
+         * first download. It is marked as approximate everywhere it is shown; «Actualizar tasa de cambio» replaces it.
+         */
+        val FACTORY = Rates("USD", mapOf(
+            "EUR" to "0.88", "GBP" to "0.74", "JPY" to "144", "CNY" to "7.2", "CAD" to "1.37", "AUD" to "1.55", "CHF" to "0.82",
+            "MXN" to "19.2", "BRL" to "5.65", "ARS" to "1150", "COP" to "4150", "CLP" to "940", "PEN" to "3.6", "UYU" to "41.5",
+            "BOB" to "6.9", "PYG" to "7990", "GTQ" to "7.68", "HNL" to "26", "NIO" to "36.7", "CRC" to "505", "DOP" to "59",
+            "INR" to "85.5", "KRW" to "1370", "SEK" to "9.6", "NOK" to "10.1", "DKK" to "6.55", "PLN" to "3.75", "TRY" to "39",
+            "ZAR" to "18", "HKD" to "7.85", "SGD" to "1.29", "NZD" to "1.67",
+        ).mapValues { BigDecimal(it.value) }, FACTORY_DATE, factory = true)
+        /** 2025-06-01T00:00:00Z: the date of [FACTORY]. */
+        const val FACTORY_DATE = 1_748_736_000L
 
         /**
          * The reply of ExchangeRate-API's open endpoint ({"result":"success","base_code":"USD","rates":{…}}). Anything

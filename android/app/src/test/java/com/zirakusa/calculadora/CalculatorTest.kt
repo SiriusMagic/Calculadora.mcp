@@ -1,5 +1,6 @@
 package com.zirakusa.calculadora
 
+import com.zirakusa.calculadora.engine.Angle
 import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.Calculator
 import org.junit.Assert.assertEquals
@@ -65,8 +66,67 @@ class CalculatorTest {
         assertEquals("SYNTAX", fails("1,2,3"))
         assertEquals("SYNTAX", fails("abc"))
         assertEquals("EMPTY", fails("  "))
-        assertEquals("TOO_LONG", fails("1+".repeat(300) + "1"))
+        assertEquals("TOO_LONG", fails("1+".repeat(1600) + "1"))         // 3000 characters at most
+        assertEquals("1500", calc("1+".repeat(1499) + "1"))
         assertEquals("TOO_DEEP", fails("(".repeat(60) + "1" + ")".repeat(60)))
         assertEquals("TOO_DEEP", fails("−".repeat(60) + "1"))
+    }
+
+    private fun rad(text: String) = Calculator.format(Calculator.evaluate(text, Angle.RAD))
+    private fun deg(text: String) = Calculator.format(Calculator.evaluate(text, Angle.DEG))
+    private fun failsRad(text: String) = assertThrows(CalcError::class.java) { Calculator.evaluate(text, Angle.RAD) }.code
+
+    /** The same functions in radians: π/6, π/4 and π/2 land on exact values, and no 1E-16 dust is left. */
+    @Test fun trigonometryInRadians() {
+        assertEquals("0.5", rad("sin(π÷6)"))
+        assertEquals("0", rad("sin(π)"))
+        assertEquals("-1", rad("cos(π)"))
+        assertEquals("0", rad("cos(π÷2)"))
+        assertEquals("1", rad("tan(π÷4)"))
+        assertEquals("0.841470984808", rad("sin(1)"))
+        assertEquals("0.017452406437", deg("sin(1)"))           // the same key in degrees
+        assertEquals("DOMAIN", failsRad("tan(π÷2)"))
+        assertEquals("0.5", deg("sin(360000030)"))              // degrees are reduced modulo 360 exactly
+        assertEquals("-0.5", deg("sin(−30)"))
+        assertEquals("DOMAIN", fails("tan(270)"))
+    }
+
+    /** sin⁻¹ cos⁻¹ tan⁻¹ give the angle in the chosen unit; outside −1…1 they say DOMAIN. */
+    @Test fun inverseTrigonometryInBothUnits() {
+        assertEquals("30", deg("asin(0,5)"))
+        assertEquals("30", deg("sin⁻¹(0,5)"))                   // as the key writes it
+        assertEquals("60", deg("cos⁻¹(0,5)"))
+        assertEquals("45", deg("tan⁻¹(1)"))
+        assertEquals("180", deg("acos(−1)"))
+        assertEquals("-90", deg("asin(−1)"))
+        assertEquals("1.570796326795", rad("asin(1)"))          // π/2
+        assertEquals("3.14159265359", rad("acos(−1)"))
+        assertEquals("0.785398163397", rad("atan(1)"))
+        assertEquals("30", deg("sin⁻¹(sin(30))"))
+        assertEquals("1", rad("sin(sin⁻¹(1))"))
+        assertEquals("DOMAIN", fails("asin(1,0001)"))
+        assertEquals("DOMAIN", failsRad("acos(−2)"))
+        assertEquals("90", deg("atan(10^20)"))
+    }
+
+    /** eˣ and 10ˣ (what inv makes of ln and log) are powers, and undo the logarithms. */
+    @Test fun exponentialsUndoTheLogarithms() {
+        assertEquals("7.389056098931", calc("e^(2)"))
+        assertEquals("1000", calc("10^(3)"))
+        assertEquals("3.162277660168", calc("10^(0,5)"))
+        assertEquals("2", calc("ln(e^(2))"))
+        assertEquals("0.5", calc("log(10^(0,5))"))
+        assertEquals("1", calc("e^(0)"))
+        assertEquals("0.367879441171", calc("e^(−1)"))
+    }
+
+    /** 0÷0 is undefined (not «division by zero»); a result in E notation can be typed on. */
+    @Test fun undefinedAndExponentNotation() {
+        assertEquals("UNDEFINED", fails("0÷0"))
+        assertEquals("UNDEFINED", fails("(2−2)÷(3−3)"))
+        assertEquals("DIVISION_BY_ZERO", fails("1÷0"))
+        assertEquals("2.4E+21", calc("1,2E+21×2"))
+        assertEquals("0.000012", calc("1,2E−5"))
+        assertEquals("SYNTAX", fails("1,2E"))
     }
 }
