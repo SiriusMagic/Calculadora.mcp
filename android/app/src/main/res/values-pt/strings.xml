@@ -150,7 +150,7 @@
         <item quantity="many">%d cálculos salvos neste telefone.</item>
         <item quantity="other">%d cálculos salvos neste telefone.</item>
     </plurals>
-    <string name="privacy_text">A Calculadora guarda o histórico e os ajustes só neste telefone. Usa a internet apenas para atualizar as taxas de câmbio (de um endereço fixo, sem enviar seus cálculos). Não pede sua localização: a moeda local vem do idioma e da região do telefone. Se você ativar a Conexão IPC com o Gateway Hub em Ajustes, o Arka pode usar as ferramentas da calculadora dentro do telefone, sem passar pela internet.</string>
+    <string name="privacy_text">A Calculadora guarda o histórico e os ajustes só neste telefone. Usa a internet apenas para baixar as taxas de câmbio, sempre do mesmo endereço fixo e sem enviar nada sobre você: ao tocar em «Atualizar taxa de câmbio», sozinha ao abrir o conversor de moedas se as taxas guardadas forem as de fábrica ou tiverem mais de 12 horas, e quando o Arka pede uma conversão com taxas de mais de 24 horas. Não pede sua localização: a moeda local vem do idioma e da região do telefone. Se você ativar a Conexão IPC com o Gateway Hub em Ajustes, o Arka pode usar as ferramentas da calculadora dentro do telefone, sem passar pela internet; para apagar o histórico, ele pergunta antes com uma notificação.</string>
     <string name="pro_cable_weight">Metros de cabo por peso</string>
     <string name="pro_cable_weight_hint">Metros do rolo pelo seu peso, por marca</string>
     <string name="cw_cable">Cabo (marca e modelo)</string>
@@ -214,4 +214,6 @@
     <string name="picker_recent">Usadas recentemente</string>
     <string name="locked_note">Telefone bloqueado: só contas, sem histórico.</string>
     <string name="locked_open">Desbloquear e abrir</string>
+    <string name="arka_requests">Pedidos do Arka</string>
+    <string name="history_clear_ask">O Arka pede para apagar todos os cálculos guardados neste telefone. Só são apagados se você tocar em «Apagar tudo».</string>
 </resources>

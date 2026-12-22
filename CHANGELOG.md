@@ -1,7 +1,7 @@
 # Calculadora 1.0.0
 
 > **No probado en un teléfono real.** Todo lo de esta versión pasó las pruebas automáticas (unidad y pantallas con
-> Robolectric, 92 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
+> Robolectric, 95 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
 > bloqueo, ni el teclado físico, ni el portapapeles, ni el diseño de tableta.
 
 > **Actualizar desde 0.15.1 pide desinstalar una vez.** Este APK está firmado con otra clave (la de depuración del
@@ -25,28 +25,34 @@
   español, que agrupa desde cinco cifras; 1,234,567.5 en inglés). La tecla decimal muestra el separador del idioma.
   En Arka: «calcula 1234567 más 0,5 y dímelo como en la pantalla» (`calc_evaluate` con `locale`).
 - **Errores nuevos:** 0÷0 dice «No está definido» (`UNDEFINED`); una expresión de más de 3000 caracteres avisa y no
-  acepta más teclas. Un resultado en notación E (1,2E+21) se puede seguir usando.
+  acepta más teclas (sin herramienta MCP para el aviso: `calc_evaluate` ya corta en 3000 y responde `TOO_LONG`). Un
+  resultado en notación E (1,2E+21) se puede seguir usando.
 - **De lado y en tableta, los dos teclados a la vez**, sin tecla de cambio: «00» ocupa su lugar. De lado, el historial
   se abre a la izquierda (38 % del ancho). La elección es por la forma de la ventana (más ancha que alta) o por una
   pantalla de 600 dp o más. Sin herramienta MCP: es diseño.
-- **La expresión vuelve** al girar el teléfono o al volver a la app (se guarda como borrador solo en el teléfono).
+- **La expresión vuelve** al girar el teléfono o al volver a la app (se guarda como borrador solo en el teléfono). Sin
+  herramienta MCP: es estado de la pantalla; Arka ya lee los cálculos con `calc_history`.
 - **Teclado físico:** números, + − × ÷ (y * /), «.» o «,», %, ( ), ^, !, e, Intro o «=», ⌫, Esc y las flechas para el
   cursor. Sin herramienta MCP: es entrada de teclado.
 - **TalkBack** lee el resultado cuando cambia. Sin herramienta MCP.
 
 **Historial**
 - **Tocar el resultado** de una entrada lo inserta en el cursor (entre paréntesis si es negativo); tocar la expresión la
-  vuelve a escribir, como antes. En Arka: «¿qué calculé antes?» (`calc_history`, que ahora dice `angle` en las entradas
+  vuelve a escribir, como antes. Insertar es solo tacto, sin herramienta MCP (la IA ya puede escribir con `calc_type`). En Arka: «¿qué calculé antes?» (`calc_history`, que ahora dice `angle` en las entradas
   con trigonometría).
 - **«Borrar todo» pide confirmación** (botón rojo), luego vibra y hace un clic. En Arka: «borra el historial de la
-  calculadora» (`calc_history_clear`, Arka pregunta antes).
+  calculadora» (`calc_history_clear`).
+- **`calc_history_clear` ya no borra por su cuenta:** hasta 0.15.1 borraba en cuanto Arka lo pedía (Arka pregunta antes
+  en su lado, pero el teléfono no). Ahora publica una notificación «¿Borrar el historial?» con el botón «Borrar todo», y
+  solo ese toque en el teléfono borra. Con las notificaciones apagadas no puede preguntar: responde `CANNOT_ASK` y no
+  borra nada.
 - Las entradas con sin, cos o tan llevan **DEG o RAD**.
 
 **Conversor de unidades**
 - **Números negativos:** en Temperatura la tecla «00» pasa a «±», así que −40 °C se puede convertir. En Arka:
   «convierte menos 40 grados Celsius a Fahrenheit» (`calc_convert_units`).
 - **Tres filas** en cada categoría, y **las unidades de cada fila se recuerdan** por categoría, igual que la categoría
-  abierta. Las pestañas de categorías se tocan o se deslizan de lado.
+  abierta (sin herramienta MCP: es una preferencia de la pantalla; `calc_convert_units` recibe siempre las unidades). Las pestañas de categorías se tocan o se deslizan de lado.
 - **Unidades nuevas:** dm, µm; a, dm², mm², yd²; galón imperial, dm³, cm³, ft³, in³; Rankine (°R) y Réaumur (°Re);
   tonelada corta (ton US) y larga (ton UK). Resultados con 12 cifras significativas y, por encima de 10¹⁵ o por debajo
   de 10⁻⁶, en notación E. Avisa al llegar a 15 cifras. En Arka: «¿cuántos pies cúbicos son 2 metros cúbicos?»
@@ -58,7 +64,11 @@
   Sin herramienta MCP: es la hoja de elección (`calc_currencies` ya lista los códigos).
 - **Tasas de fábrica:** antes de la primera descarga convierte con una tabla propia y redondeada de 33 monedas (1 de
   junio de 2025) y lo dice: «Tasas de fábrica aproximadas…». «Actualizar tasa de cambio» sigue siendo la única conexión
-  a internet, a la misma dirección. En Arka: «¿cuántos euros son 100 dólares?» (`calc_convert_currency`, que ahora
+  a internet, a la misma dirección.
+- **Cuándo se descargan las tasas** (igual que antes de 1.0.0, salvo que la tabla de fábrica cuenta como «vieja»):
+  al tocar «Actualizar tasa de cambio»; solas al abrir el conversor de divisas si las guardadas son las de fábrica o
+  tienen más de 12 horas; y cuando Arka pide una conversión (`calc_convert_currency`) con tasas de más de 24 horas.
+  Siempre de la misma dirección fija, sin enviar nada sobre ti. En Arka: «¿cuántos euros son 100 dólares?» (`calc_convert_currency`, que ahora
   marca `approximate: true` si usó la tabla de fábrica).
 - La moneda local sigue saliendo del idioma y la región del teléfono, **sin permiso de ubicación**.
 
@@ -72,10 +82,16 @@
 - **Mosaico de ajustes rápidos:** abre la calculadora y cierra la cortina. Con el teléfono bloqueado abre una
   **calculadora sobre la pantalla de bloqueo**: solo cuentas, sin historial ni borrador, fuera de las apps recientes, y
   «Desbloquear y abrir» para ir a la app completa. Sin herramienta MCP: lo usa el sistema, no la IA.
-- **Privacidad y licencias verdaderas:** las páginas legales ya no hablan del antiguo Modo MCP, relay ni OkHttp (que esta
-  app no tiene); el texto de privacidad explica la conexión IPC con Arka y que no se usa la ubicación. Se añade el
+- **Privacidad y licencias verdaderas:** el módulo compartido `familia` sigue trayendo líneas del antiguo Modo MCP,
+  relay y OkHttp; en esta app quedan **ocultas** (`FamiliaApp(mcp = false)`), y además la app lleva su propia copia de
+  «Licencias de código abierto» sin OkHttp/Okio (`app/src/main/assets/familia/licenses_*.md`). El texto de privacidad
+  explica cuándo se descargan las tasas, la conexión IPC con Arka y que no se usa la ubicación. Se añade el
   archivo `LICENSE` (Apache 2.0), que los términos ya citaban.
-- Sin permisos nuevos.
+- **Herramientas que escriben:** `calc_type` (escribe en la pantalla y, con «=», guarda en el historial),
+  `calc_history_clear` (pide en el teléfono borrar el historial) y `calc_cable_profile_save` (guarda un cable). Se
+  anuncian como de escritura y Arka pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan.
+- Sin permisos nuevos. El APK no pide `DUMP`: esa palabra aparece en el manifiesto como la protección del receptor de
+  la biblioteca `profileinstaller` (solo la consola de depuración del sistema puede llamarlo); no se quitó.
 
 # Calculadora 0.15.1: estados y errores
 

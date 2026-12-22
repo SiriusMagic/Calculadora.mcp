@@ -77,6 +77,8 @@
         </activity-alias>
         <provider android:name=".mcp.HubLinkProvider" android:authorities="${applicationId}.hublink"
             android:exported="true" android:permission="com.zirakusa.gatewayhub.permission.LINK" />
+        <!-- «Borrar todo» on the notification calc_history_clear posts: only the person's tap erases the history. -->
+        <receiver android:name=".mcp.ClearHistoryReceiver" android:exported="false" />
         <!-- The lock-screen calculator (from the tile while locked): plain sums, no history; out of the recent apps. -->
         <activity android:name=".tile.LockedCalculatorActivity" android:exported="false" android:excludeFromRecents="true"
             android:launchMode="singleTask" android:taskAffinity="" />

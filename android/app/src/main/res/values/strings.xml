@@ -150,7 +150,7 @@
         <item quantity="many">%d cálculos guardados en este teléfono.</item>
         <item quantity="other">%d cálculos guardados en este teléfono.</item>
     </plurals>
-    <string name="privacy_text">Calculadora guarda el historial y los ajustes solo en este teléfono. Usa internet únicamente para actualizar las tasas de cambio (desde una dirección fija, sin enviar tus cálculos). No pide tu ubicación: la moneda local sale del idioma y la región del teléfono. Si activas la Conexión IPC con Gateway Hub en Ajustes, Arka puede usar las herramientas de la calculadora dentro del teléfono, sin pasar por internet.</string>
+    <string name="privacy_text">Calculadora guarda el historial y los ajustes solo en este teléfono. Usa internet únicamente para descargar las tasas de cambio, siempre de la misma dirección fija y sin enviar nada sobre ti: al tocar «Actualizar tasa de cambio», sola al abrir el conversor de divisas si las tasas guardadas son las de fábrica o tienen más de 12 horas, y cuando Arka pide una conversión con tasas de más de 24 horas. No pide tu ubicación: la moneda local sale del idioma y la región del teléfono. Si activas la Conexión IPC con Gateway Hub en Ajustes, Arka puede usar las herramientas de la calculadora dentro del teléfono, sin pasar por internet; para borrar el historial te lo pregunta antes con una notificación.</string>
     <string name="pro_cable_weight">Metros de cable por peso</string>
     <string name="pro_cable_weight_hint">Metros del rollo según su peso, por marca</string>
     <string name="cw_cable">Cable (marca y modelo)</string>
@@ -214,4 +214,6 @@
     <string name="picker_recent">Usadas hace poco</string>
     <string name="locked_note">Con el teléfono bloqueado: solo cuentas, sin historial.</string>
     <string name="locked_open">Desbloquear y abrir</string>
+    <string name="arka_requests">Peticiones de Arka</string>
+    <string name="history_clear_ask">Arka pide borrar todos los cálculos guardados en este teléfono. Solo se borran si tocas «Borrar todo».</string>
 </resources>

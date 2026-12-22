@@ -26,7 +26,8 @@ import java.util.Locale
 /** What the tools read and change; the app gives the real one, tests a fake. */
 interface CalcData {
     fun history(): List<Entry>
-    fun clearHistory()
+    /** Asks the person on the phone (a notification with «Borrar todo»); false when it cannot ask. Never erases by itself. */
+    fun askToClearHistory(): Boolean
     /** The saved rates; refreshed from the provider first when [fresh] and they are older than a day. */
     suspend fun rates(fresh: Boolean): Rates?
     /** Writes [expression] on the calculator's screen; with [equals] presses «=» (saved in the history like a user's). */
@@ -125,7 +126,8 @@ object CalcTools {
                 required = listOf("brand", "gauge", "meters"))),
         Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history).",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
-        Tool("calc_history_clear", "Erase the calculator's history.", true, schema()),
+        Tool("calc_history_clear", "Ask the person to erase the calculator's history: a notification on the phone with «Borrar todo»; " +
+            "nothing is erased until they tap it.", true, schema()),
     )
 
     suspend fun call(name: String, args: JSONObject, data: CalcData): JSONObject {
@@ -247,7 +249,10 @@ object CalcTools {
                 if (text.isEmpty() || !text.all { it.isDigit() || it in ALLOWED }) throw bad("Only numbers and calculator symbols can be typed.")
                 JSONObject().put("typed", text).apply { data.type(text, args.optBoolean("equals"))?.let { put("result", it) } }
             }
-            else -> { data.clearHistory(); JSONObject().put("cleared", true) } // calc_history_clear
+            else -> { // calc_history_clear: only the person's tap on the phone erases
+                if (!data.askToClearHistory()) throw ToolFailure("CANNOT_ASK", "Notifications are off on the phone: the person can clear the history in Ajustes › Historial.")
+                JSONObject().put("cleared", false).put("asked_on_phone", true)
+            }
         }
     }
 

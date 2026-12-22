@@ -26,8 +26,14 @@ calculadora y consultar su historial**, igual que Stone ofrece su música por MC
   la derecha. **Mosaico** de ajustes rápidos y calculadora sobre la pantalla de bloqueo (sin historial). Teclado físico.
 - **Profesiones** (herramientas técnicas): *Caída de tensión*, *Resistencia para LED* y *Metros de cable por peso*.
 - **Conexión IPC con Gateway Hub:** tu IA accede a herramientas firmadas por IPC (`calc_*`, `calc_cable_*`) sin relay,
-  puerto ni servidor; apagado por defecto en Ajustes.
-- Internet solo para descargar las tasas de cambio (de una dirección fija); sin ubicación, anuncios ni copias en la nube.
+  puerto ni servidor; apagado por defecto en Ajustes. Tres herramientas escriben y Arka pregunta antes de usarlas:
+  `calc_type` (escribe en la pantalla; con «=» guarda en el historial), `calc_cable_profile_save` (guarda un cable) y
+  `calc_history_clear`, que además **pide confirmación en el teléfono** con una notificación: solo tu toque en
+  «Borrar todo» borra (con las notificaciones apagadas responde `CANNOT_ASK` y no borra).
+- Internet solo para descargar las tasas de cambio, siempre de la misma dirección fija y sin enviar nada sobre ti: al
+  tocar «Actualizar tasa de cambio», solas al abrir el conversor de divisas si las guardadas son las de fábrica o tienen
+  más de 12 horas, y cuando Arka pide una conversión con tasas de más de 24 horas. Sin ubicación, anuncios ni copias en
+  la nube.
 
 APK: [`android/Calculadora-1.0.0.apk`](android/Calculadora-1.0.0.apk) (`com.zirakusa.calculadora`, versionCode 20,
 guardado con Git LFS). Licencia: [Apache 2.0](LICENSE).

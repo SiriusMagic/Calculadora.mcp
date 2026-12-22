@@ -149,7 +149,7 @@
         <item quantity="one">%d calculation saved on this phone.</item>
         <item quantity="other">%d calculations saved on this phone.</item>
     </plurals>
-    <string name="privacy_text">Calculadora keeps the history and settings only on this phone. It uses the internet only to update exchange rates (from one fixed address, without sending your calculations). It never asks for your location: the local currency comes from the phone\'s language and region. If you turn on the IPC connection with Gateway Hub in Settings, Arka can use the calculator\'s tools inside the phone, without the internet.</string>
+    <string name="privacy_text">Calculadora keeps the history and settings only on this phone. It uses the internet only to download exchange rates, always from the same fixed address and without sending anything about you: when you tap «Refresh exchange rates», on its own when the currency converter opens and the saved rates are the built-in ones or older than 12 hours, and when Arka asks for a conversion with rates older than 24 hours. It never asks for your location: the local currency comes from the phone\'s language and region. If you turn on the IPC connection with Gateway Hub in Settings, Arka can use the calculator\'s tools inside the phone, without the internet; to erase the history it asks you first with a notification.</string>
     <string name="pro_cable_weight">Cable metres by weight</string>
     <string name="pro_cable_weight_hint">Metres on the roll from its weight, by brand</string>
     <string name="cw_cable">Cable (brand and model)</string>
@@ -213,4 +213,6 @@
     <string name="picker_recent">Used recently</string>
     <string name="locked_note">Phone locked: sums only, no history.</string>
     <string name="locked_open">Unlock and open</string>
+    <string name="arka_requests">Requests from Arka</string>
+    <string name="history_clear_ask">Arka asks to erase every calculation saved on this phone. Nothing is erased unless you tap «Clear all».</string>
 </resources>

@@ -84,7 +84,7 @@ object CalcMcp {
         private val cables: CableStore = PrefsCableStore(context)
         private fun onScreen(block: () -> Unit) = android.os.Handler(context.mainLooper).post(block)
         override fun history(): List<Entry> = history.read()
-        override fun clearHistory() { history.write(emptyList()); screen?.let { s -> onScreen { s.reloadHistory() } } }
+        override fun askToClearHistory() = ClearAsk.post(context)
         override suspend fun rates(fresh: Boolean): Rates? {
             val saved = rates.cached()
             if (fresh && (saved == null || System.currentTimeMillis() / 1000 - saved.updatedAt > 86_400)) rates.refresh().getOrNull()?.let { return it }

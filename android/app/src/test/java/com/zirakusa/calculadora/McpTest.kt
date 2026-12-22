@@ -27,7 +27,9 @@ class McpTest {
         var history = listOf(Entry("720+100", "820", 0), Entry("60×12", "720", 0))
         var typed: Pair<String, Boolean>? = null
         override fun history() = history
-        override fun clearHistory() { history = emptyList() }
+        var asks = 0
+        var canAsk = true
+        override fun askToClearHistory(): Boolean { if (canAsk) asks++; return canAsk }
         override suspend fun rates(fresh: Boolean) = Rates("USD", mapOf("EUR" to BigDecimal("0.9"), "MXN" to BigDecimal("18")), 1_763_596_800)
         override fun type(expression: String, equals: Boolean): String? { typed = expression to equals; return if (equals) "42" else null }
         var cables = listOf(CableProfile("a", "Incablable", "12 AWG", 1.0, WeightUnit.LB), CableProfile("b", "Cobrex", "", 0.05, WeightUnit.KG))
@@ -129,8 +131,12 @@ class McpTest {
         assertEquals("42", ok("calc_type", JSONObject().put("expression", "6*7").put("equals", true)).getString("result"))
         assertEquals("6*7" to true, data.typed)
         assertEquals("INVALID_ARGUMENT", code("calc_type", JSONObject().put("expression", "<script>")))
-        ok("calc_history_clear", JSONObject())
-        assertTrue(data.history.isEmpty())
+        // calc_history_clear only asks on the phone: nothing is erased by the tool itself.
+        val asked = ok("calc_history_clear", JSONObject())
+        assertTrue(asked.getBoolean("asked_on_phone")); assertFalse(asked.getBoolean("cleared"))
+        assertEquals(1, data.asks); assertEquals(2, data.history.size)
+        data.canAsk = false
+        assertEquals("CANNOT_ASK", code("calc_history_clear", JSONObject()))
     }
 
     /** Profesiones › Electricidad › Metros de cable por peso: list, good calls, bad arguments and «not found». */

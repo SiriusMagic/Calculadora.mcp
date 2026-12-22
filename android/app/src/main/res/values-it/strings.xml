@@ -150,7 +150,7 @@
         <item quantity="many">%d calcoli salvati su questo telefono.</item>
         <item quantity="other">%d calcoli salvati su questo telefono.</item>
     </plurals>
-    <string name="privacy_text">Calculadora conserva la cronologia e le impostazioni solo su questo telefono. Usa internet solo per aggiornare i tassi di cambio (da un indirizzo fisso, senza inviare i tuoi calcoli). Non chiede la tua posizione: la valuta locale viene dalla lingua e dalla regione del telefono. Se attivi la connessione IPC con Gateway Hub nelle Impostazioni, Arka può usare gli strumenti della calcolatrice dentro il telefono, senza passare da internet.</string>
+    <string name="privacy_text">Calculadora conserva la cronologia e le impostazioni solo su questo telefono. Usa internet solo per scaricare i tassi di cambio, sempre dallo stesso indirizzo fisso e senza inviare nulla su di te: quando tocchi «Aggiorna il tasso di cambio», da sola all\'apertura del convertitore di valute se i tassi salvati sono quelli di fabbrica o hanno più di 12 ore, e quando Arka chiede una conversione con tassi di più di 24 ore. Non chiede la tua posizione: la valuta locale viene dalla lingua e dalla regione del telefono. Se attivi la connessione IPC con Gateway Hub nelle Impostazioni, Arka può usare gli strumenti della calcolatrice dentro il telefono, senza passare da internet; per cancellare la cronologia te lo chiede prima con una notifica.</string>
     <string name="pro_cable_weight">Metri di cavo a peso</string>
     <string name="pro_cable_weight_hint">Metri del rotolo dal suo peso, per marca</string>
     <string name="cw_cable">Cavo (marca e modello)</string>
@@ -214,4 +214,6 @@
     <string name="picker_recent">Usate di recente</string>
     <string name="locked_note">Telefono bloccato: solo calcoli, senza cronologia.</string>
     <string name="locked_open">Sblocca e apri</string>
+    <string name="arka_requests">Richieste di Arka</string>
+    <string name="history_clear_ask">Arka chiede di cancellare tutti i calcoli salvati su questo telefono. Si cancellano solo se tocchi «Cancella tutto».</string>
 </resources>

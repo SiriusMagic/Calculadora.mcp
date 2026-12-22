@@ -150,7 +150,7 @@
         <item quantity="many">%d calculs enregistrés sur ce téléphone.</item>
         <item quantity="other">%d calculs enregistrés sur ce téléphone.</item>
     </plurals>
-    <string name="privacy_text">Calculadora garde l\'historique et les réglages uniquement sur ce téléphone. Elle n\'utilise internet que pour mettre à jour les taux de change (depuis une adresse fixe, sans envoyer tes calculs). Elle ne demande pas ta position : la devise locale vient de la langue et de la région du téléphone. Si tu actives la connexion IPC avec Gateway Hub dans les Réglages, Arka peut utiliser les outils de la calculatrice dans le téléphone, sans passer par internet.</string>
+    <string name="privacy_text">Calculadora garde l\'historique et les réglages uniquement sur ce téléphone. Elle n\'utilise internet que pour télécharger les taux de change, toujours depuis la même adresse fixe et sans rien envoyer sur toi : quand tu touches «Actualiser le taux de change», d\'elle-même à l\'ouverture du convertisseur de devises si les taux enregistrés sont ceux d\'usine ou ont plus de 12 heures, et quand Arka demande une conversion avec des taux de plus de 24 heures. Elle ne demande pas ta position : la devise locale vient de la langue et de la région du téléphone. Si tu actives la connexion IPC avec Gateway Hub dans les Réglages, Arka peut utiliser les outils de la calculatrice dans le téléphone, sans passer par internet ; pour effacer l\'historique, il te le demande d\'abord par une notification.</string>
     <string name="pro_cable_weight">Mètres de câble au poids</string>
     <string name="pro_cable_weight_hint">Mètres du rouleau selon son poids, par marque</string>
     <string name="cw_cable">Câble (marque et modèle)</string>
@@ -214,4 +214,6 @@
     <string name="picker_recent">Utilisées récemment</string>
     <string name="locked_note">Téléphone verrouillé : calculs seulement, sans historique.</string>
     <string name="locked_open">Déverrouiller et ouvrir</string>
+    <string name="arka_requests">Demandes d\'Arka</string>
+    <string name="history_clear_ask">Arka demande d\'effacer tous les calculs enregistrés sur ce téléphone. Rien n\'est effacé tant que tu ne touches pas «Tout effacer».</string>
 </resources>
