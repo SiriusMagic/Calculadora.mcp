@@ -125,7 +125,8 @@ object CalcTools {
             schema("brand" to str("Incable or Conelsa"), "gauge" to JSONObject().put("type", "integer").put("enum", JSONArray(listOf(8, 10, 12, 14))).put("description", "AWG gauge"),
                 "meters" to num("Length in metres"),
                 required = listOf("brand", "gauge", "meters"))),
-        Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history).",
+        Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history). " +
+            "An unfinished calculation on the screen goes to the history first; one without a result yet (e.g. «7×») is never replaced: DRAFT_ON_SCREEN.",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
         Tool("calc_history_clear", "Ask the person to erase the calculator's history: a notification on the phone with «Borrar todo»; " +
             "nothing is erased until they tap it.", true, schema()),
@@ -138,7 +139,7 @@ object CalcTools {
                 val angle = if (args.has("angle")) Angle.of(args.optString("angle")) ?: throw bad("angle is deg or rad.") else Angle.DEG
                 val locale = if (args.has("locale")) args.optString("locale").trim().takeIf { LOCALE.matches(it) }?.let(Locale::forLanguageTag)
                     ?.takeIf { it.language.isNotEmpty() } ?: throw bad("locale must be a language tag such as es or en-US.") else null
-                solve(args.optString("expression").take(Calculator.MAX_LENGTH).ifBlank { throw bad("expression is required.") }, angle).apply {
+                solve(args.optString("expression").ifBlank { throw bad("expression is required.") }, angle).apply {
                     put("angle", angle.name.lowercase())
                     locale?.let { put("display", NumberStyle.of(it).result(getString("result"))) }
                 }
@@ -248,9 +249,10 @@ object CalcTools {
                     .put("weight_lb", fmt(weight)).put("per_100m_lb", fmt(cable.per100m)).put("per_meter_lb", fmt(cable.perMeter, 4))
             }
             "calc_type" -> {
-                val text = args.optString("expression").trim().take(Calculator.MAX_LENGTH)
+                val text = args.optString("expression").trim()
+                if (text.length > Calculator.MAX_LENGTH) throw ToolFailure("TOO_LONG", "The expression is longer than ${Calculator.MAX_LENGTH} characters.")
                 if (text.isEmpty() || !text.all { it.isDigit() || it in ALLOWED }) throw bad("Only numbers and calculator symbols can be typed.")
-                JSONObject().put("typed", text).apply { data.type(text, args.optBoolean("equals"))?.let { put("result", it) } }
+                JSONObject().put("typed", text).apply { cable { data.type(text, args.optBoolean("equals")) }?.let { put("result", it) } }
             }
             else -> { // calc_history_clear: only the person's tap on the phone erases
                 if (!data.askToClearHistory()) throw ToolFailure("CANNOT_ASK", "Notifications are off on the phone: the person can clear the history in Ajustes › Historial.")

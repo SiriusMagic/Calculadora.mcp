@@ -9,6 +9,7 @@ import com.zirakusa.calculadora.data.PrefsCalcMemory
 import com.zirakusa.calculadora.data.PrefsHistory
 import com.zirakusa.calculadora.data.RatesSource
 import com.zirakusa.calculadora.engine.CableProfile
+import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.CableWeight
 import com.zirakusa.calculadora.engine.Rates
 import com.zirakusa.calculadora.ui.CalculatorState
@@ -93,7 +94,8 @@ object CalcMcp {
         override fun type(expression: String, equals: Boolean): String? {
             val result = java.util.concurrent.FutureTask { (screen ?: CalculatorState(history, memory = PrefsCalcMemory(context))).typeFromAi(expression, equals) }
             onScreen { result.run() } // the screen's state lives on the main thread
-            return result.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            return try { result.get(5, java.util.concurrent.TimeUnit.SECONDS) }
+            catch (e: java.util.concurrent.ExecutionException) { throw e.cause as? CalcError ?: e } // TOO_LONG, DRAFT_ON_SCREEN
         }
         override fun cableProfiles() = cables.profiles()
         override fun saveCableProfile(profile: CableProfile) = cables.saveProfiles(CableWeight.add(cables.profiles(), profile))

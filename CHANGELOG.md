@@ -1,7 +1,7 @@
 # Calculadora 1.0.0
 
 > **No probado en un teléfono real.** Todo lo de esta versión pasó las pruebas automáticas (unidad y pantallas con
-> Robolectric, 96 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
+> Robolectric, 97 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
 > bloqueo, ni el teclado físico, ni el portapapeles, ni el diseño de tableta.
 
 > **Actualizar desde 0.15.1 pide desinstalar una vez.** Este APK está firmado con otra clave (la de depuración del
@@ -28,7 +28,8 @@
   español, que agrupa desde cinco cifras; 1,234,567.5 en inglés). La tecla decimal muestra el separador del idioma.
   En Arka: «calcula 1234567 más 0,5 y dímelo como en la pantalla» (`calc_evaluate` con `locale`).
 - **Errores nuevos:** 0÷0 dice «No está definido» (`UNDEFINED`); una expresión de más de 3000 caracteres avisa y no
-  acepta más teclas (sin herramienta MCP para el aviso: `calc_evaluate` ya corta en 3000 y responde `TOO_LONG`). Un
+  acepta más teclas (sin herramienta MCP para el aviso: `calc_evaluate` y `calc_type` responden `TOO_LONG` por encima
+  de 3000). Un
   resultado en notación E (1,2E+21) se puede seguir usando.
 - **De lado y en tableta, los dos teclados a la vez**, sin tecla de cambio: «00» ocupa su lugar. De lado, el historial
   se abre a la izquierda (38 % del ancho). La elección es por la forma de la ventana (más ancha que alta) o por una
@@ -93,14 +94,20 @@
   archivo `LICENSE` (Apache 2.0), que los términos ya citaban.
 - **Herramientas que escriben:** `calc_type` (escribe en la pantalla y, con «=», guarda en el historial; un cálculo
   sin terminar que estuviera en la pantalla pasa antes al historial, como al reusar uno), `calc_history_clear` (pide en
-  el teléfono borrar el historial) y `calc_cable_profile_save` (añade un cable).
+  el teléfono borrar el historial) y `calc_cable_profile_save` (añade un cable). Se anuncian como de escritura y Arka
+  pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan.
+- **`calc_type` nunca pierde lo que hay en pantalla:** un cálculo sin terminar con resultado pasa antes al historial;
+  uno que aún no tiene resultado («7×», «(2+3») no se reemplaza y la herramienta responde `DRAFT_ON_SCREEN` (un número
+  solo no cuenta como cálculo). Volver a escribir lo mismo sí se acepta.
+- **`calc_evaluate` y `calc_type` ya no recortan:** una expresión de más de 3000 caracteres responde `TOO_LONG` (antes
+  se cortaba en silencio).
 - **`calc_cable_profile_save` ya no sobrescribe:** hasta 0.15.1 reemplazaba sin avisar un cable de la misma marca y
   modelo, y al llegar a 50 echaba el más viejo. Ahora siempre lo añade como cable nuevo (el más reciente es el que se
   usa; el anterior se conserva y la respuesta lo dice con `earlier_kept`), y con 50 guardados responde `FULL` sin tocar
   nada.
 - **Tasas, estrictamente de la misma dirección:** la descarga ya no sigue redirecciones (una redirección cuenta como
-  error y se quedan las tasas guardadas). Se
-  anuncian como de escritura y Arka pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan.
+  error y se quedan las tasas guardadas). `calc_convert_currency` es de solo lectura: lo único que puede hacer es
+  renovar la copia local de las tasas desde esa dirección fija cuando tienen más de 24 horas; nunca cambia nada tuyo.
 - Sin permisos nuevos. El APK no pide `DUMP`: esa palabra aparece en el manifiesto como la protección del receptor de
   la biblioteca `profileinstaller` (solo la consola de depuración del sistema puede llamarlo); no se quitó.
 

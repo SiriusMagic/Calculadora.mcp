@@ -137,9 +137,14 @@ class CalculatorState(private val store: HistoryStore, private val memory: CalcM
      */
     fun typeFromAi(text: String, equals: Boolean): String? {
         val typed = text.replace('*', '×').replace('/', '÷').replace('-', '−').replace('.', ',').filterNot { it.isWhitespace() }
-            .take(Calculator.MAX_LENGTH)
+        if (typed.length > Calculator.MAX_LENGTH) throw CalcError("TOO_LONG", "The expression is longer than ${Calculator.MAX_LENGTH} characters.")
         // An unfinished calculation goes to the history first, as with reuse() (not when the AI retypes the same one).
-        if (!justEvaluated && typed != expression) keepUnsaved()
+        // One that has no result yet («7×», «(2+3») cannot be kept there, so it is never replaced: DRAFT_ON_SCREEN.
+        if (!justEvaluated && typed != expression) {
+            if (live() == null && expression.isNotEmpty() && !LONE_NUMBER.matches(expression))
+                throw CalcError("DRAFT_ON_SCREEN", "The person has an unfinished calculation on the screen; ask them to finish or clear it first.")
+            keepUnsaved()
+        }
         expression = typed
         cursor = expression.length
         error = null; justEvaluated = false

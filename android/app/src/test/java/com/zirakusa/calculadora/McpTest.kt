@@ -31,7 +31,11 @@ class McpTest {
         var canAsk = true
         override fun askToClearHistory(): Boolean { if (canAsk) asks++; return canAsk }
         override suspend fun rates(fresh: Boolean) = Rates("USD", mapOf("EUR" to BigDecimal("0.9"), "MXN" to BigDecimal("18")), 1_763_596_800)
-        override fun type(expression: String, equals: Boolean): String? { typed = expression to equals; return if (equals) "42" else null }
+        var draftOnScreen = false
+        override fun type(expression: String, equals: Boolean): String? {
+            if (draftOnScreen) throw com.zirakusa.calculadora.engine.CalcError("DRAFT_ON_SCREEN", "unfinished")
+            typed = expression to equals; return if (equals) "42" else null
+        }
         var cables = listOf(CableProfile("a", "Incablable", "12 AWG", 1.0, WeightUnit.LB), CableProfile("b", "Cobrex", "", 0.05, WeightUnit.KG))
         override fun cableProfiles() = cables
         override fun saveCableProfile(profile: CableProfile) { cables = CableWeight.add(cables, profile) }
@@ -131,6 +135,16 @@ class McpTest {
         assertEquals("42", ok("calc_type", JSONObject().put("expression", "6*7").put("equals", true)).getString("result"))
         assertEquals("6*7" to true, data.typed)
         assertEquals("INVALID_ARGUMENT", code("calc_type", JSONObject().put("expression", "<script>")))
+        // Over 3000 characters: TOO_LONG, never cut short (calc_evaluate too).
+        val long = "1+".repeat(1500) + "1"
+        assertEquals("TOO_LONG", code("calc_type", JSONObject().put("expression", long)))
+        assertEquals("6*7" to true, data.typed)
+        assertEquals("TOO_LONG", code("calc_evaluate", JSONObject().put("expression", long)))
+        assertEquals("1500", ok("calc_evaluate", JSONObject().put("expression", "1+".repeat(1499) + "1")).getString("result")) // 2999 characters
+        // A draft without a result on the screen is never replaced.
+        data.draftOnScreen = true
+        assertEquals("DRAFT_ON_SCREEN", code("calc_type", JSONObject().put("expression", "1+1")))
+        data.draftOnScreen = false
         // calc_history_clear only asks on the phone: nothing is erased by the tool itself.
         val asked = ok("calc_history_clear", JSONObject())
         assertTrue(asked.getBoolean("asked_on_phone")); assertFalse(asked.getBoolean("cleared"))

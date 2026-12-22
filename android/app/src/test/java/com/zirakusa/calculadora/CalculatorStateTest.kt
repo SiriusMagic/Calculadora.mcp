@@ -3,6 +3,7 @@ package com.zirakusa.calculadora
 import com.zirakusa.calculadora.data.CalcMemory
 import com.zirakusa.calculadora.data.Entry
 import com.zirakusa.calculadora.engine.Angle
+import com.zirakusa.calculadora.engine.CalcError
 import com.zirakusa.calculadora.engine.NumberStyle
 import com.zirakusa.calculadora.data.HistoryStore
 import com.zirakusa.calculadora.ui.CalculatorState
@@ -84,6 +85,20 @@ class CalculatorStateTest {
         state.typeFromAi("2+2", equals = true)
         assertEquals(listOf("2+2", "7×6"), store.saved.map { it.expression })
         assertTrue(store.saved[1].auto); assertEquals("42", store.saved[1].result)
+    }
+
+    @Test fun anAiNeverReplacesADraftWithoutAResult() {
+        val store = Memory()
+        val state = CalculatorState(store) { 3 }
+        state.type(Key.SEVEN, Key.TIMES)                           // «7×»: no result, cannot go to the history
+        val refused = runCatching { state.typeFromAi("2+2", equals = true) }.exceptionOrNull() as CalcError
+        assertEquals("DRAFT_ON_SCREEN", refused.code)
+        assertEquals("7×", state.expression); assertTrue(store.saved.isEmpty())
+        state.typeFromAi("7×", equals = false)                     // retyping the same draft is fine
+        state.press(Key.CLEAR); state.type(Key.FIVE)               // a lone number is not a calculation
+        assertEquals("4", state.typeFromAi("2+2", equals = true))
+        val tooLong = runCatching { state.typeFromAi("1+".repeat(1500) + "1", equals = false) }.exceptionOrNull() as CalcError
+        assertEquals("TOO_LONG", tooLong.code)
     }
 
     @Test fun anErrorIsShownUntilTheNextKeyAndNothingIsSaved() {
