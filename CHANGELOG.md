@@ -1,3 +1,82 @@
+# Calculadora 1.0.0
+
+> **No probado en un teléfono real.** Todo lo de esta versión pasó las pruebas automáticas (unidad y pantallas con
+> Robolectric, 92 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
+> bloqueo, ni el teclado físico, ni el portapapeles, ni el diseño de tableta.
+
+> **Actualizar desde 0.15.1 pide desinstalar una vez.** Este APK está firmado con otra clave (la de depuración del
+> entorno donde se compiló), así que Android no lo instala encima de 0.15.1. Al desinstalar se pierden el **historial**,
+> los **ajustes** (tema, acento, letra, idioma, icono, conexión con el Hub), las **tasas guardadas**, las divisas
+> elegidas y los **cables y mediciones** de «Metros de cable por peso». Copia o envía a Notas lo que quieras conservar antes.
+
+**Calculadora**
+- **Cursor en la expresión:** tocas dentro y el cursor va ahí; las teclas escriben en ese punto y ⌫ borra lo que está
+  antes. El cursor nunca parte un «sin(». Sin herramienta MCP: es solo tacto (Arka ya escribe con `calc_type`).
+- **Copiar y pegar:** toque largo en la expresión → «Copiar» / «Pegar»; toque largo en el resultado lo copia. Lo pegado
+  se limpia (separadores del idioma, `* / -`) y se recorta a 3000 caracteres. Sin herramienta MCP: es el portapapeles.
+- **⌫ mantenido borra todo** (también en los conversores); ⌫ después de «=» limpia el resultado. Sin herramienta MCP.
+- **Radianes y grados:** tecla «rad/deg» (ofrece el otro modo), indicador DEG/RAD en pantalla y se recuerda; cambiarlo
+  recalcula lo escrito. Grados de fábrica, como hasta ahora. En Arka: «¿cuánto es el seno de pi sexto en radianes?»
+  (`calc_evaluate` con `angle: "rad"`).
+- **inv:** sin⁻¹, cos⁻¹, tan⁻¹, eˣ y 10ˣ. En Arka: «¿cuál es el arcoseno de 0,5?», «e a la 2» (`calc_evaluate`).
+- **Teclas científicas siempre a la vista:** inv, rad, «(», «)», el paréntesis inteligente, sin, cos, tan, ln, log, √, x!,
+  π, e, x² y xʸ.
+- **Miles agrupados según el idioma** en la expresión, el resultado, el historial y los conversores (1.234.567,5 en
+  español, que agrupa desde cinco cifras; 1,234,567.5 en inglés). La tecla decimal muestra el separador del idioma.
+  En Arka: «calcula 1234567 más 0,5 y dímelo como en la pantalla» (`calc_evaluate` con `locale`).
+- **Errores nuevos:** 0÷0 dice «No está definido» (`UNDEFINED`); una expresión de más de 3000 caracteres avisa y no
+  acepta más teclas. Un resultado en notación E (1,2E+21) se puede seguir usando.
+- **De lado y en tableta, los dos teclados a la vez**, sin tecla de cambio: «00» ocupa su lugar. De lado, el historial
+  se abre a la izquierda (38 % del ancho). La elección es por la forma de la ventana (más ancha que alta) o por una
+  pantalla de 600 dp o más. Sin herramienta MCP: es diseño.
+- **La expresión vuelve** al girar el teléfono o al volver a la app (se guarda como borrador solo en el teléfono).
+- **Teclado físico:** números, + − × ÷ (y * /), «.» o «,», %, ( ), ^, !, e, Intro o «=», ⌫, Esc y las flechas para el
+  cursor. Sin herramienta MCP: es entrada de teclado.
+- **TalkBack** lee el resultado cuando cambia. Sin herramienta MCP.
+
+**Historial**
+- **Tocar el resultado** de una entrada lo inserta en el cursor (entre paréntesis si es negativo); tocar la expresión la
+  vuelve a escribir, como antes. En Arka: «¿qué calculé antes?» (`calc_history`, que ahora dice `angle` en las entradas
+  con trigonometría).
+- **«Borrar todo» pide confirmación** (botón rojo), luego vibra y hace un clic. En Arka: «borra el historial de la
+  calculadora» (`calc_history_clear`, Arka pregunta antes).
+- Las entradas con sin, cos o tan llevan **DEG o RAD**.
+
+**Conversor de unidades**
+- **Números negativos:** en Temperatura la tecla «00» pasa a «±», así que −40 °C se puede convertir. En Arka:
+  «convierte menos 40 grados Celsius a Fahrenheit» (`calc_convert_units`).
+- **Tres filas** en cada categoría, y **las unidades de cada fila se recuerdan** por categoría, igual que la categoría
+  abierta. Las pestañas de categorías se tocan o se deslizan de lado.
+- **Unidades nuevas:** dm, µm; a, dm², mm², yd²; galón imperial, dm³, cm³, ft³, in³; Rankine (°R) y Réaumur (°Re);
+  tonelada corta (ton US) y larga (ton UK). Resultados con 12 cifras significativas y, por encima de 10¹⁵ o por debajo
+  de 10⁻⁶, en notación E. Avisa al llegar a 15 cifras. En Arka: «¿cuántos pies cúbicos son 2 metros cúbicos?»
+  (`calc_convert_units`; `calc_units` las lista).
+- Toque largo en una fila copia su valor; el chip «Pegar» pone un número en la fila activa.
+
+**Conversor de divisas**
+- **Usadas hace poco** (hasta 6) arriba de la hoja de divisas, y una fila de iniciales que lleva la lista a esa letra.
+  Sin herramienta MCP: es la hoja de elección (`calc_currencies` ya lista los códigos).
+- **Tasas de fábrica:** antes de la primera descarga convierte con una tabla propia y redondeada de 33 monedas (1 de
+  junio de 2025) y lo dice: «Tasas de fábrica aproximadas…». «Actualizar tasa de cambio» sigue siendo la única conexión
+  a internet, a la misma dirección. En Arka: «¿cuántos euros son 100 dólares?» (`calc_convert_currency`, que ahora
+  marca `approximate: true` si usó la tabla de fábrica).
+- La moneda local sigue saliendo del idioma y la región del teléfono, **sin permiso de ubicación**.
+
+**Navegación (nuevo diseño propio)**
+- Sin riel de modos: arriba a la izquierda, la **ventana flotante**; a la derecha, **historial, divisas, unidades,
+  oficios y ajustes**, con iconos dibujados para esta app (rollo de papel, monedas, regla, casco, ventana sobre ventana,
+  engranaje). Divisas, Unidades, Oficios y Ajustes se abren como pantallas con flecha; Atrás cierra primero el menú de
+  copiar o el historial y luego vuelve a la calculadora. Sin herramienta MCP: es navegación.
+
+**Sistema**
+- **Mosaico de ajustes rápidos:** abre la calculadora y cierra la cortina. Con el teléfono bloqueado abre una
+  **calculadora sobre la pantalla de bloqueo**: solo cuentas, sin historial ni borrador, fuera de las apps recientes, y
+  «Desbloquear y abrir» para ir a la app completa. Sin herramienta MCP: lo usa el sistema, no la IA.
+- **Privacidad y licencias verdaderas:** las páginas legales ya no hablan del antiguo Modo MCP, relay ni OkHttp (que esta
+  app no tiene); el texto de privacidad explica la conexión IPC con Arka y que no se usa la ubicación. Se añade el
+  archivo `LICENSE` (Apache 2.0), que los términos ya citaban.
+- Sin permisos nuevos.
+
 # Calculadora 0.15.1: estados y errores
 
 - **Divisas sin conexión:** franja «Sin conexión» arriba mientras el teléfono no tiene internet.
