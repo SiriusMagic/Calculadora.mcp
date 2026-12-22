@@ -34,7 +34,7 @@ class McpTest {
         override fun type(expression: String, equals: Boolean): String? { typed = expression to equals; return if (equals) "42" else null }
         var cables = listOf(CableProfile("a", "Incablable", "12 AWG", 1.0, WeightUnit.LB), CableProfile("b", "Cobrex", "", 0.05, WeightUnit.KG))
         override fun cableProfiles() = cables
-        override fun saveCableProfile(profile: CableProfile) { cables = CableWeight.upsert(cables, profile) }
+        override fun saveCableProfile(profile: CableProfile) { cables = CableWeight.add(cables, profile) }
         override fun cableHistory() = listOf(CableMeasurement(0, "Incablable", "12 AWG", 8.0, 0.5, WeightUnit.LB, 1.0, 7.5))
     }
 
@@ -163,8 +163,18 @@ class McpTest {
         val saved = ok("calc_cable_profile_save", JSONObject().put("brand", "Nueva").put("model", "14").put("sample_m", 3).put("sample_weight", 1.5))
         assertEquals("0.5", saved.getJSONObject("cable").getString("per_meter"))
         assertEquals("16", ok("calc_cable_meters", JSONObject().put("brand", "Nueva").put("weight", 8)).getString("meters"))
-        ok("calc_cable_profile_save", JSONObject().put("brand", "nueva").put("model", "14").put("per_meter", 2).put("unit", "kg"))
-        assertEquals(3, data.cables.size); assertEquals(WeightUnit.KG, data.cables.first().unit)
+        // Saving the same brand and model again adds a new cable and keeps the earlier one (never overwrites).
+        val again = ok("calc_cable_profile_save", JSONObject().put("brand", "nueva").put("model", "14").put("per_meter", 2).put("unit", "kg"))
+        assertTrue(again.getBoolean("earlier_kept"))
+        assertEquals(4, data.cables.size); assertEquals(WeightUnit.KG, data.cables.first().unit)
+        assertEquals(0.5, data.cables[1].perMeter, 1e-9)
+        assertEquals("4", ok("calc_cable_meters", JSONObject().put("brand", "Nueva").put("weight", 8)).getString("meters")) // newest is used
+        // Full: refused with FULL, and nothing is pushed out.
+        val before = data.cables
+        data.cables = before + List(CableWeight.MAX_PROFILES - before.size) { CableWeight.profile("f$it", "Relleno$it", "", 1.0, WeightUnit.LB) }
+        val full = data.cables
+        assertEquals("FULL", code("calc_cable_profile_save", JSONObject().put("brand", "Otra").put("per_meter", 1)))
+        assertEquals(full, data.cables)
         assertEquals("INVALID_ARGUMENT", code("calc_cable_profile_save", JSONObject().put("brand", "Nueva")))
         assertEquals("INVALID_ARGUMENT", code("calc_cable_profile_save", JSONObject().put("brand", " ").put("per_meter", 1)))
         assertEquals("INVALID_ARGUMENT", code("calc_cable_profile_save", JSONObject().put("brand", "X").put("sample_m", 0).put("sample_weight", 1)))

@@ -32,7 +32,7 @@ interface CalcData {
     suspend fun rates(fresh: Boolean): Rates?
     /** Writes [expression] on the calculator's screen; with [equals] presses «=» (saved in the history like a user's). */
     fun type(expression: String, equals: Boolean): String?
-    /** Metros de cable por peso: the saved cables, saving one (same brand and model replaces it) and the measurements. */
+    /** Metros de cable por peso: the saved cables, adding one (never replaces nor pushes out; FULL at 50) and the measurements. */
     fun cableProfiles(): List<CableProfile>
     fun saveCableProfile(profile: CableProfile)
     fun cableHistory(): List<CableMeasurement>
@@ -111,7 +111,8 @@ object CalcTools {
         Tool("calc_cable_history", "The saved cable measurements, newest first: date, cable, weight, tare and metres.", false,
             schema("query" to str("Only this brand or model"), "limit" to JSONObject().put("type", "integer").put("minimum", 1).put("maximum", 100))),
         Tool("calc_cable_profile_save", "Save a cable (brand and model/gauge) with its weight per metre, or calibrate it from a sample: " +
-            "sample_m metres weigh sample_weight. The same brand and model is replaced.", true,
+            "sample_m metres weigh sample_weight. Always added as a new cable (newest first, used from then on); a saved cable is never " +
+            "replaced or removed, and with 50 saved it fails with FULL.", true,
             schema("brand" to str("Brand, e.g. Incablable"), "model" to str("Optional model or gauge, e.g. 12 AWG"),
                 "per_meter" to num("Weight of one metre"), "sample_m" to num("Calibration: metres of the sample"),
                 "sample_weight" to num("Calibration: what the sample weighs"),
@@ -225,10 +226,12 @@ object CalcTools {
                     }
                 }
                 val brand = args.optString("brand"); val model = args.optString("model")
-                val old = CableWeight.find(data.cableProfiles(), brand, model.ifBlank { null }).takeIf { it?.model.equals(model.trim(), true) }
-                val profile = cable { CableWeight.profile(old?.id ?: "c" + System.nanoTime().toString(36), brand, model, perMeter, unit) }
+                val saved = data.cableProfiles()
+                val earlier = saved.any { it.brand.equals(brand.trim(), true) && it.model.equals(model.trim(), true) }
+                val profile = cable { CableWeight.profile("c" + System.nanoTime().toString(36), brand, model, perMeter, unit) }
+                cable { CableWeight.add(saved, profile) } // FULL before writing anything
                 data.saveCableProfile(profile)
-                JSONObject().put("saved", true).put("cable", profileJson(profile))
+                JSONObject().put("saved", true).put("earlier_kept", earlier).put("cable", profileJson(profile))
             }
             "calc_cable_catalog" -> JSONObject().put("catalog", JSONArray(CableWeight.CATALOG.map {
                 JSONObject().put("brand", it.brand).put("gauge", it.gauge).put("per_100m_lb", fmt(it.per100m)).put("per_meter_lb", fmt(it.perMeter, 4))

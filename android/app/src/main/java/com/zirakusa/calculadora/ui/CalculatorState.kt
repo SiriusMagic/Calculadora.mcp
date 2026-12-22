@@ -136,8 +136,11 @@ class CalculatorState(private val store: HistoryStore, private val memory: CalcM
      * «=» is pressed (saved in the history like a user's). Returns the result (engine form), or null.
      */
     fun typeFromAi(text: String, equals: Boolean): String? {
-        expression = text.replace('*', '×').replace('/', '÷').replace('-', '−').replace('.', ',').filterNot { it.isWhitespace() }
+        val typed = text.replace('*', '×').replace('/', '÷').replace('-', '−').replace('.', ',').filterNot { it.isWhitespace() }
             .take(Calculator.MAX_LENGTH)
+        // An unfinished calculation goes to the history first, as with reuse() (not when the AI retypes the same one).
+        if (!justEvaluated && typed != expression) keepUnsaved()
+        expression = typed
         cursor = expression.length
         error = null; justEvaluated = false
         if (equals) equals()

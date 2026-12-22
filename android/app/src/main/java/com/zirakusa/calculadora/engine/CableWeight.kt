@@ -96,6 +96,15 @@ object CableWeight {
         return if (m.isEmpty()) same.firstOrNull() else same.firstOrNull { it.model.lowercase() == m }
     }
 
+    /**
+     * Adds [p] as a new entry, newest first, without replacing or pushing anything out (what the AI's
+     * calc_cable_profile_save uses): an older cable with the same name stays, and a full list is refused with `FULL`.
+     */
+    fun add(profiles: List<CableProfile>, p: CableProfile): List<CableProfile> {
+        if (profiles.size >= MAX_PROFILES) throw CalcError("FULL", "There are already $MAX_PROFILES saved cables: delete one in Metros de cable por peso first.")
+        return listOf(p) + profiles
+    }
+
     /** Adds [p] or replaces the one with the same brand and model (newest first). */
     fun upsert(profiles: List<CableProfile>, p: CableProfile): List<CableProfile> =
         (listOf(p) + profiles.filterNot { it.id == p.id || (it.brand.equals(p.brand, true) && it.model.equals(p.model, true)) }).take(MAX_PROFILES)

@@ -23,6 +23,7 @@ class RatesSource(context: Context) {
             val connection = URL(URL_RATES).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = 10_000; connection.readTimeout = 10_000
+                connection.instanceFollowRedirects = false // only this address: a redirect is an error, never followed
                 connection.setRequestProperty("Accept", "application/json")
                 check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
                 val body = connection.inputStream.bufferedReader().use { it.readText().take(MAX_BYTES) }

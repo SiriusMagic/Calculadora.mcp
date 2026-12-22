@@ -27,7 +27,7 @@ calculadora y consultar su historial**, igual que Stone ofrece su música por MC
 - **Profesiones** (herramientas técnicas): *Caída de tensión*, *Resistencia para LED* y *Metros de cable por peso*.
 - **Conexión IPC con Gateway Hub:** tu IA accede a herramientas firmadas por IPC (`calc_*`, `calc_cable_*`) sin relay,
   puerto ni servidor; apagado por defecto en Ajustes. Tres herramientas escriben y Arka pregunta antes de usarlas:
-  `calc_type` (escribe en la pantalla; con «=» guarda en el historial), `calc_cable_profile_save` (guarda un cable) y
+  `calc_type` (escribe en la pantalla; con «=» guarda en el historial), `calc_cable_profile_save` (añade un cable; nunca reemplaza ni borra uno guardado, y con 50 responde `FULL`) y
   `calc_history_clear`, que además **pide confirmación en el teléfono** con una notificación: solo tu toque en
   «Borrar todo» borra (con las notificaciones apagadas responde `CANNOT_ASK` y no borra).
 - Internet solo para descargar las tasas de cambio, siempre de la misma dirección fija y sin enviar nada sobre ti: al

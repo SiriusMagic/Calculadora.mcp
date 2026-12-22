@@ -1,7 +1,7 @@
 # Calculadora 1.0.0
 
 > **No probado en un teléfono real.** Todo lo de esta versión pasó las pruebas automáticas (unidad y pantallas con
-> Robolectric, 95 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
+> Robolectric, 96 + 33 pruebas) y lint, pero nadie lo ha usado aún en un teléfono: ni el mosaico, ni la pantalla de
 > bloqueo, ni el teclado físico, ni el portapapeles, ni el diseño de tableta.
 
 > **Actualizar desde 0.15.1 pide desinstalar una vez.** Este APK está firmado con otra clave (la de depuración del
@@ -13,14 +13,17 @@
 - **Cursor en la expresión:** tocas dentro y el cursor va ahí; las teclas escriben en ese punto y ⌫ borra lo que está
   antes. El cursor nunca parte un «sin(». Sin herramienta MCP: es solo tacto (Arka ya escribe con `calc_type`).
 - **Copiar y pegar:** toque largo en la expresión → «Copiar» / «Pegar»; toque largo en el resultado lo copia. Lo pegado
-  se limpia (separadores del idioma, `* / -`) y se recorta a 3000 caracteres. Sin herramienta MCP: es el portapapeles.
+  se limpia (separadores del idioma, `* / -`); si con él la expresión pasaría de 3000 caracteres, no se pega nada y
+  aparece el aviso `TOO_LONG`. Sin herramienta MCP para el toque largo ni el chip «Pegar»: son el portapapeles del
+  teléfono, y la IA ya escribe con `calc_type` y lee los resultados con `calc_evaluate`/`calc_history`.
 - **⌫ mantenido borra todo** (también en los conversores); ⌫ después de «=» limpia el resultado. Sin herramienta MCP.
 - **Radianes y grados:** tecla «rad/deg» (ofrece el otro modo), indicador DEG/RAD en pantalla y se recuerda; cambiarlo
   recalcula lo escrito. Grados de fábrica, como hasta ahora. En Arka: «¿cuánto es el seno de pi sexto en radianes?»
   (`calc_evaluate` con `angle: "rad"`).
 - **inv:** sin⁻¹, cos⁻¹, tan⁻¹, eˣ y 10ˣ. En Arka: «¿cuál es el arcoseno de 0,5?», «e a la 2» (`calc_evaluate`).
 - **Teclas científicas siempre a la vista:** inv, rad, «(», «)», el paréntesis inteligente, sin, cos, tan, ln, log, √, x!,
-  π, e, x² y xʸ.
+  π, e, x² y xʸ. Sin herramienta MCP: es la disposición de la pantalla; todas esas funciones ya están en
+  `calc_evaluate`.
 - **Miles agrupados según el idioma** en la expresión, el resultado, el historial y los conversores (1.234.567,5 en
   español, que agrupa desde cinco cifras; 1,234,567.5 en inglés). La tecla decimal muestra el separador del idioma.
   En Arka: «calcula 1234567 más 0,5 y dímelo como en la pantalla» (`calc_evaluate` con `locale`).
@@ -38,8 +41,8 @@
 
 **Historial**
 - **Tocar el resultado** de una entrada lo inserta en el cursor (entre paréntesis si es negativo); tocar la expresión la
-  vuelve a escribir, como antes. Insertar es solo tacto, sin herramienta MCP (la IA ya puede escribir con `calc_type`). En Arka: «¿qué calculé antes?» (`calc_history`, que ahora dice `angle` en las entradas
-  con trigonometría).
+  vuelve a escribir, como antes. Insertar es solo tacto, sin herramienta MCP (la IA ya puede escribir con `calc_type`).
+  En Arka: «¿qué calculé antes?» (`calc_history`, que ahora dice `angle` en las entradas con trigonometría).
 - **«Borrar todo» pide confirmación** (botón rojo), luego vibra y hace un clic. En Arka: «borra el historial de la
   calculadora» (`calc_history_clear`).
 - **`calc_history_clear` ya no borra por su cuenta:** hasta 0.15.1 borraba en cuanto Arka lo pedía (Arka pregunta antes
@@ -57,7 +60,8 @@
   tonelada corta (ton US) y larga (ton UK). Resultados con 12 cifras significativas y, por encima de 10¹⁵ o por debajo
   de 10⁻⁶, en notación E. Avisa al llegar a 15 cifras. En Arka: «¿cuántos pies cúbicos son 2 metros cúbicos?»
   (`calc_convert_units`; `calc_units` las lista).
-- Toque largo en una fila copia su valor; el chip «Pegar» pone un número en la fila activa.
+- Toque largo en una fila copia su valor; el chip «Pegar» pone un número en la fila activa. Sin herramienta MCP: es el
+  portapapeles; la IA convierte directamente con `calc_convert_units`/`calc_convert_currency`.
 
 **Conversor de divisas**
 - **Usadas hace poco** (hasta 6) arriba de la hoja de divisas, y una fila de iniciales que lleva la lista a esa letra.
@@ -87,8 +91,15 @@
   «Licencias de código abierto» sin OkHttp/Okio (`app/src/main/assets/familia/licenses_*.md`). El texto de privacidad
   explica cuándo se descargan las tasas, la conexión IPC con Arka y que no se usa la ubicación. Se añade el
   archivo `LICENSE` (Apache 2.0), que los términos ya citaban.
-- **Herramientas que escriben:** `calc_type` (escribe en la pantalla y, con «=», guarda en el historial),
-  `calc_history_clear` (pide en el teléfono borrar el historial) y `calc_cable_profile_save` (guarda un cable). Se
+- **Herramientas que escriben:** `calc_type` (escribe en la pantalla y, con «=», guarda en el historial; un cálculo
+  sin terminar que estuviera en la pantalla pasa antes al historial, como al reusar uno), `calc_history_clear` (pide en
+  el teléfono borrar el historial) y `calc_cable_profile_save` (añade un cable).
+- **`calc_cable_profile_save` ya no sobrescribe:** hasta 0.15.1 reemplazaba sin avisar un cable de la misma marca y
+  modelo, y al llegar a 50 echaba el más viejo. Ahora siempre lo añade como cable nuevo (el más reciente es el que se
+  usa; el anterior se conserva y la respuesta lo dice con `earlier_kept`), y con 50 guardados responde `FULL` sin tocar
+  nada.
+- **Tasas, estrictamente de la misma dirección:** la descarga ya no sigue redirecciones (una redirección cuenta como
+  error y se quedan las tasas guardadas). Se
   anuncian como de escritura y Arka pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan.
 - Sin permisos nuevos. El APK no pide `DUMP`: esa palabra aparece en el manifiesto como la protección del receptor de
   la biblioteca `profileinstaller` (solo la consola de depuración del sistema puede llamarlo); no se quitó.

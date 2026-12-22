@@ -96,7 +96,7 @@ object CalcMcp {
             return result.get(5, java.util.concurrent.TimeUnit.SECONDS)
         }
         override fun cableProfiles() = cables.profiles()
-        override fun saveCableProfile(profile: CableProfile) = cables.saveProfiles(CableWeight.upsert(cables.profiles(), profile))
+        override fun saveCableProfile(profile: CableProfile) = cables.saveProfiles(CableWeight.add(cables.profiles(), profile))
         override fun cableHistory() = cables.history()
     }
 }

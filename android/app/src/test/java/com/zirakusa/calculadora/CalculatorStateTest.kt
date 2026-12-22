@@ -9,6 +9,7 @@ import com.zirakusa.calculadora.ui.CalculatorState
 import com.zirakusa.calculadora.ui.Key
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -74,6 +75,15 @@ class CalculatorStateTest {
         assertEquals("12,5×2−1", state.expression)
         assertEquals("24", state.typeFromAi("12.5*2-1", equals = true))
         assertEquals(listOf(Entry("12,5×2−1", "24", 9)), store.saved)
+    }
+
+    @Test fun anAiTypingKeepsTheUnfinishedCalculation() {
+        val store = Memory()
+        val state = CalculatorState(store) { 3 }
+        state.type(Key.SEVEN, Key.TIMES, Key.SIX)                 // not finished with «=»
+        state.typeFromAi("2+2", equals = true)
+        assertEquals(listOf("2+2", "7×6"), store.saved.map { it.expression })
+        assertTrue(store.saved[1].auto); assertEquals("42", store.saved[1].result)
     }
 
     @Test fun anErrorIsShownUntilTheNextKeyAndNothingIsSaved() {
