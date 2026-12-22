@@ -59,7 +59,7 @@
   abierta (sin herramienta MCP: es una preferencia de la pantalla; `calc_convert_units` recibe siempre las unidades). Las pestañas de categorías se tocan o se deslizan de lado.
 - **Unidades nuevas:** dm, µm; a, dm², mm², yd²; galón imperial, dm³, cm³, ft³, in³; Rankine (°R) y Réaumur (°Re);
   tonelada corta (ton US) y larga (ton UK). Resultados con 12 cifras significativas y, por encima de 10¹⁵ o por debajo
-  de 10⁻⁶, en notación E. Avisa al llegar a 15 cifras. En Arka: «¿cuántos pies cúbicos son 2 metros cúbicos?»
+  de 10⁻⁶, en notación E. Al escribir, el conversor avisa al llegar a 15 cifras. En Arka: «¿cuántos pies cúbicos son 2 metros cúbicos?»
   (`calc_convert_units`; `calc_units` las lista).
 - Toque largo en una fila copia su valor; el chip «Pegar» pone un número en la fila activa. Sin herramienta MCP: es el
   portapapeles; la IA convierte directamente con `calc_convert_units`/`calc_convert_currency`.
@@ -72,7 +72,7 @@
   a internet, a la misma dirección.
 - **Cuándo se descargan las tasas** (igual que antes de 1.0.0, salvo que la tabla de fábrica cuenta como «vieja»):
   al tocar «Actualizar tasa de cambio»; solas al abrir el conversor de divisas si las guardadas son las de fábrica o
-  tienen más de 12 horas; y cuando Arka pide una conversión (`calc_convert_currency`) con tasas de más de 24 horas.
+  tienen más de 12 horas; y cuando Arka pide una conversión (`calc_convert_currency`) con tasas de más de 24 horas o sin ninguna guardada.
   Siempre de la misma dirección fija, sin enviar nada sobre ti. En Arka: «¿cuántos euros son 100 dólares?» (`calc_convert_currency`, que ahora
   marca `approximate: true` si usó la tabla de fábrica).
 - La moneda local sigue saliendo del idioma y la región del teléfono, **sin permiso de ubicación**.
@@ -95,19 +95,19 @@
 - **Herramientas que escriben:** `calc_type` (escribe en la pantalla y, con «=», guarda en el historial; un cálculo
   sin terminar que estuviera en la pantalla pasa antes al historial, como al reusar uno), `calc_history_clear` (pide en
   el teléfono borrar el historial) y `calc_cable_profile_save` (añade un cable). Se anuncian como de escritura y Arka
-  pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan.
+  pregunta antes de usarlas (como desde 0.12.0); las demás solo leen o calculan (`calc_convert_currency` puede además renovar la copia local de las tasas; ver abajo).
 - **`calc_type` nunca pierde lo que hay en pantalla:** un cálculo sin terminar con resultado pasa antes al historial;
   uno que aún no tiene resultado («7×», «(2+3») no se reemplaza y la herramienta responde `DRAFT_ON_SCREEN` (un número
   solo no cuenta como cálculo). Volver a escribir lo mismo sí se acepta.
 - **`calc_evaluate` y `calc_type` ya no recortan:** una expresión de más de 3000 caracteres responde `TOO_LONG` (antes
-  se cortaba en silencio).
+  se cortaba en silencio). `calc_evaluate` cuenta los caracteres sin los espacios; `calc_type`, con ellos.
 - **`calc_cable_profile_save` ya no sobrescribe:** hasta 0.15.1 reemplazaba sin avisar un cable de la misma marca y
   modelo, y al llegar a 50 echaba el más viejo. Ahora siempre lo añade como cable nuevo (el más reciente es el que se
   usa; el anterior se conserva y la respuesta lo dice con `earlier_kept`), y con 50 guardados responde `FULL` sin tocar
   nada.
 - **Tasas, estrictamente de la misma dirección:** la descarga ya no sigue redirecciones (una redirección cuenta como
   error y se quedan las tasas guardadas). `calc_convert_currency` es de solo lectura: lo único que puede hacer es
-  renovar la copia local de las tasas desde esa dirección fija cuando tienen más de 24 horas; nunca cambia nada tuyo.
+  renovar la copia local de las tasas desde esa dirección fija cuando no hay ninguna guardada o tienen más de 24 horas; nunca cambia nada tuyo.
 - Sin permisos nuevos. El APK no pide `DUMP`: esa palabra aparece en el manifiesto como la protección del receptor de
   la biblioteca `profileinstaller` (solo la consola de depuración del sistema puede llamarlo); no se quitó.
 
