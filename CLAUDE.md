@@ -12,7 +12,7 @@
 - Internet solo para las tasas de cambio (`RatesSource`, una dirección fija, sin datos de la persona): al tocar
   «Actualizar tasa de cambio», al abrir Divisas si las guardadas son de fábrica o tienen más de 12 h, y cuando Arka pide
   `calc_convert_currency` con tasas de más de 24 h. Ningún servidor más.
-- Herramientas que escriben (`Tool.write`): `calc_type`, `calc_history_clear` (solo pide en el teléfono, por
-  notificación; borra el toque de la persona) y `calc_cable_profile_save` (añade; nunca reemplaza ni echa uno guardado).
+- Herramientas que escriben (`Tool.write`): `calc_type`, `calc_history_clear` (solo pide; la persona
+  lo confirma dentro de la app) y `calc_cable_profile_save` (añade; nunca reemplaza ni echa uno guardado).
 - Firma: la de depuración del entorno, igual que el resto de la familia.
 - Cada función nueva llega con **su herramienta MCP y su intención en Arka** (o el motivo de no tenerla), y se anota en el mapa: `laucher-mcp/MCP-MAPA.md` (`FAMILIA.md` §13; `python3 tools/mcp_map.py`).

@@ -149,7 +149,7 @@
         <item quantity="one">%d Rechnung auf diesem Handy gespeichert.</item>
         <item quantity="other">%d Rechnungen auf diesem Handy gespeichert.</item>
     </plurals>
-    <string name="privacy_text">Calculadora speichert Verlauf und Einstellungen nur auf diesem Telefon. Das Internet wird nur genutzt, um Wechselkurse herunterzuladen, immer von derselben festen Adresse und ohne etwas über dich zu senden: wenn du auf «Wechselkurs aktualisieren» tippst, von selbst beim Öffnen des Währungsrechners, wenn die gespeicherten Kurse die eingebauten oder älter als 12 Stunden sind, und wenn Arka eine Umrechnung mit Kursen anfragt, die älter als 24 Stunden sind. Dein Standort wird nie abgefragt: die lokale Währung ergibt sich aus Sprache und Region des Telefons. Wenn du in den Einstellungen die IPC-Verbindung mit Gateway Hub einschaltest, kann Arka die Werkzeuge des Rechners im Telefon nutzen, ohne Internet; vor dem Löschen des Verlaufs fragt sie dich mit einer Benachrichtigung.</string>
+    <string name="privacy_text">Calculadora speichert Verlauf und Einstellungen nur auf diesem Telefon. Das Internet wird nur genutzt, um Wechselkurse herunterzuladen, immer von derselben festen Adresse und ohne etwas über dich zu senden: wenn du auf «Wechselkurs aktualisieren» tippst, von selbst beim Öffnen des Währungsrechners, wenn die gespeicherten Kurse die eingebauten oder älter als 12 Stunden sind, und wenn Arka eine Umrechnung mit Kursen anfragt, die älter als 24 Stunden sind. Dein Standort wird nie abgefragt: die lokale Währung ergibt sich aus Sprache und Region des Telefons. Wenn du in den Einstellungen die IPC-Verbindung mit Gateway Hub einschaltest, kann Arka die Werkzeuge des Rechners im Telefon nutzen, ohne Internet; das Löschen des Verlaufs bestätigst du in Calculadora.</string>
     <string name="pro_cable_weight">Kabelmeter nach Gewicht</string>
     <string name="pro_cable_weight_hint">Meter auf der Rolle nach Gewicht, je Marke</string>
     <string name="cw_cable">Kabel (Marke und Modell)</string>
@@ -213,6 +213,12 @@
     <string name="picker_recent">Zuletzt verwendet</string>
     <string name="locked_note">Telefon gesperrt: nur Rechnen, kein Verlauf.</string>
     <string name="locked_open">Entsperren und öffnen</string>
-    <string name="arka_requests">Anfragen von Arka</string>
-    <string name="history_clear_ask">Arka bittet darum, alle auf diesem Telefon gespeicherten Rechnungen zu löschen. Gelöscht wird nur, wenn du auf «Alles löschen» tippst.</string>
+    <string name="requests_channel">Anfragen von Arka</string>
+    <string name="ask_title">Arka braucht deine Bestätigung</string>
+    <string name="ask_hint">Tippe, um es ganz in Calculadora zu sehen. Ohne deine Bestätigung dort passiert nichts.</string>
+    <string name="ask_confirm">Bestätigen</string>
+    <string name="ask_no">Nein</string>
+    <string name="ask_gone">Diese Anfrage gibt es nicht mehr. Frag erneut, wenn du sie brauchst.</string>
+    <string name="ask_changed">Seit der Anfrage hat sich etwas geändert: es wurde nichts getan.</string>
+    <string name="ask_clear">Arka bittet, diese Rechnungen aus dem Verlauf zu löschen (%1$d). Das lässt sich nicht rückgängig machen:</string>
 </resources>

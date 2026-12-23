@@ -38,8 +38,10 @@ import com.zirakusa.familia.ui.familiaSections
  * personalización, Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub, Opiniones y sugerencias and Sobre
  * Calculadora. A shared page opens over the list; back returns to it.
  */
-@Composable fun SettingsScreen(historyCount: Int, onClearHistory: () -> Unit, onBack: () -> Unit) {
+@Composable fun SettingsScreen(historyCount: Int, onClearHistory: () -> Unit, openHub: Boolean = false, onHubOpened: () -> Unit = {}, onBack: () -> Unit) {
     var page by rememberSaveable { mutableStateOf<FamiliaPage?>(null) }
+    // Arka asked for the connection: its page, where only the person turns it on.
+    androidx.compose.runtime.LaunchedEffect(openHub) { if (openHub) { page = FamiliaPage.HUB; onHubOpened() } }
     page?.let { shown ->
         FamiliaPageScreen(shown, { page = it }) {
             LookPage(theme = { ThemeGrid() }, accent = { AccentPicker() },

@@ -1,5 +1,8 @@
 package com.zirakusa.calculadora.mcp
 
+import com.zirakusa.calculadora.data.Ask
+import com.zirakusa.calculadora.data.Asked
+import com.zirakusa.calculadora.data.Secrets
 import com.zirakusa.calculadora.data.Entry
 import com.zirakusa.calculadora.engine.Angle
 import com.zirakusa.calculadora.engine.CableMeasurement
@@ -26,8 +29,8 @@ import java.util.Locale
 /** What the tools read and change; the app gives the real one, tests a fake. */
 interface CalcData {
     fun history(): List<Entry>
-    /** Asks the person on the phone (a notification with «Borrar todo»); false when it cannot ask. Never erases by itself. */
-    fun askToClearHistory(): Boolean
+    /** Leaves [ask] waiting for the person, who answers inside the app: a tool never erases. */
+    fun ask(ask: Ask): Asked
     /** The saved rates; refreshed from the provider first when [fresh] and they are older than a day. */
     suspend fun rates(fresh: Boolean): Rates?
     /** Writes [expression] on the calculator's screen; with [equals] presses «=» (saved in the history like a user's). */
@@ -128,8 +131,8 @@ object CalcTools {
         Tool("calc_type", "Write an expression on the calculator's screen, as if typed; with equals=true also press «=» (saved in the history). " +
             "An unfinished calculation on the screen goes to the history first; one without a result yet (e.g. «7×») is never replaced: DRAFT_ON_SCREEN.",
             true, schema("expression" to str("What to type"), "equals" to JSONObject().put("type", "boolean"), required = listOf("expression"))),
-        Tool("calc_history_clear", "Ask the person to erase the calculator's history: a notification on the phone with «Borrar todo»; " +
-            "nothing is erased until they tap it.", true, schema()),
+        Tool("calc_history_clear", "Ask the person to erase the calculator's history. Nothing is erased (needs_confirmation) until they read it and " +
+            "confirm it inside Calculadora.", true, schema()),
     )
 
     suspend fun call(name: String, args: JSONObject, data: CalcData): JSONObject {
@@ -207,10 +210,10 @@ object CalcTools {
                     .put("led_v", VoltageDrop.format(led, 2, comma = false))
             }
             "calc_cable_meters" -> cableMeters(args, data)
-            "calc_cable_profiles" -> JSONObject().put("cables", JSONArray(data.cableProfiles().map(::profileJson)))
+            "calc_cable_profiles" -> JSONObject().put("cables", JSONArray(cables(data).map(::profileJson)))
             "calc_cable_history" -> {
                 val query = args.optString("query").trim()
-                val found = data.cableHistory().filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
+                val found = data.cableHistory().map { it.copy(brand = Secrets.mask(it.brand), model = Secrets.mask(it.model)) }.filter { query.isEmpty() || it.name.contains(query, ignoreCase = true) }
                 JSONObject().put("total", found.size).put("measurements", JSONArray(found.take(args.optInt("limit", 20).coerceIn(1, 100)).map {
                     JSONObject().put("at", Instant.ofEpochMilli(it.at).toString()).put("brand", it.brand).put("model", it.model)
                         .put("weight", fmt(it.total)).put("tare", fmt(it.tare)).put("unit", it.unit.key)
@@ -254,16 +257,22 @@ object CalcTools {
                 if (text.isEmpty() || !text.all { it.isDigit() || it in ALLOWED }) throw bad("Only numbers and calculator symbols can be typed.")
                 JSONObject().put("typed", text).apply { cable { data.type(text, args.optBoolean("equals")) }?.let { put("result", it) } }
             }
-            else -> { // calc_history_clear: only the person's tap on the phone erases
-                if (!data.askToClearHistory()) throw ToolFailure("CANNOT_ASK", "Notifications are off on the phone: the person can clear the history in Ajustes › Historial.")
-                JSONObject().put("cleared", false).put("asked_on_phone", true)
+            else -> { // calc_history_clear: only the person erases, inside the app
+                val all = data.history()
+                if (all.isEmpty()) return JSONObject().put("done", true).put("needs_confirmation", false).put("message", "The history was already empty.")
+                when (data.ask(Proposals.clear(all))) {
+                    Asked.WAITING -> JSONObject().put("needs_confirmation", true).put("done", false)
+                        .put("message", "Nothing was erased. The person has to confirm it inside Calculadora.")
+                    Asked.TOO_MANY -> throw ToolFailure("TOO_MANY", "Too many requests: the person has to answer the ones waiting in Calculadora first.")
+                    Asked.SILENT -> throw ToolFailure("NOTIFICATIONS_OFF", "Calculadora's notifications are off, so it can't ask the person. Nothing was erased.")
+                }
             }
         }
     }
 
     private fun cableMeters(args: JSONObject, data: CalcData): JSONObject {
         val given = unit(args)
-        val profile = if (args.has("brand")) CableWeight.find(data.cableProfiles(), args.optString("brand"), args.optString("model").ifBlank { null })
+        val profile = if (args.has("brand")) CableWeight.find(cables(data), args.optString("brand"), args.optString("model").ifBlank { null })
             ?: throw ToolFailure("UNKNOWN_CABLE", "No saved cable «${args.optString("brand").take(40)}» (see calc_cable_profiles).") else null
         val unit = given ?: profile?.unit ?: WeightUnit.LB
         // The saved weight per metre, in the unit of the weight given.
@@ -275,6 +284,12 @@ object CalcTools {
         return JSONObject().put("meters", fmt(meters)).put("weight", fmt(weight)).put("tare", fmt(tare)).put("unit", unit.key)
             .put("per_meter", fmt(perMeter, 6)).put("cable", profile?.let(::profileJson) ?: JSONObject.NULL)
     }
+
+    /**
+     * The saved cables as they leave: a name is text the person wrote, so its codes and accounts go hidden, and it is looked
+     * for as it leaves. Numbers and calculations are not hidden: they are what the calculator is for.
+     */
+    private fun cables(data: CalcData) = data.cableProfiles().map { it.copy(brand = Secrets.mask(it.brand), model = Secrets.mask(it.model)) }
 
     private fun profileJson(p: CableProfile) = JSONObject().put("brand", p.brand).put("model", p.model)
         .put("per_meter", fmt(p.perMeter, 6)).put("unit", p.unit.key)

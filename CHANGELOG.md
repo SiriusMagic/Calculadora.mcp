@@ -1,3 +1,37 @@
+# Calculadora 1.0.1: borrar el historial se confirma dentro de la app
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con datos inventados y ataques simulados.
+>
+> **Reduce el riesgo, no lo elimina.** Una app con permiso de **accesibilidad** puede leer la pantalla y tocar por ti: contra
+> eso esta app no puede hacer nada. Los códigos en los nombres se reconocen por patrones: puede escaparse alguno.
+
+**Fallos corregidos**
+- **Otra app podía borrar tu historial.** La notificación «Arka pide borrar…» llevaba el botón «Borrar todo», y cualquier app
+  con acceso a las notificaciones puede pulsar botones ajenos. Ahora no tiene botones: abre Calculadora, donde ves los
+  cálculos que se borrarían y decides.
+
+**Lo que pide la IA**
+- Espera tu «Confirmar» dentro de Calculadora: borrar el historial. *Arka: «borra el historial de la calculadora».* Se borran los
+  cálculos que había al pedirlo; los que hagas después se quedan.
+- Lo lees entero antes. Si algo cambió desde que se pidió, no se hace nada. Como mucho 3 peticiones esperando y 5 cada diez
+  minutos (`TOO_MANY`); caducan en una hora. La notificación no tiene botones ni dice de qué se trata.
+- Siguen inmediatos: calcular, convertir, escribir en la pantalla y guardar un cable (nunca reemplaza otro).
+- **Los números no se tapan.** En esta app los números son el trabajo: ocultarlos daría resultados falsos. Si escribes una clave
+  como si fuera un cálculo, la IA la verá en el historial. Los códigos en los **nombres de los cables** sí se tapan.
+- El historial guarda los últimos 100 cálculos, también los que escribe la IA: si escribe muchos, los más antiguos salen, igual
+  que cuando calculas tú.
+
+**Órdenes de otras apps**
+- Cualquier app puede abrir Calculadora, pero solo se muestra algo: nada se confirma, se borra ni se enciende desde fuera, y las
+  órdenes no se repiten al volver desde las apps recientes.
+
+**Conexión con Arka**
+- **Solo tú la enciendes, dentro de Calculadora** (Ajustes › Conexión IPC con Gateway Hub).
+- **Dura 1, 7 o 30 días** (7 de fábrica). **Al actualizar queda apagada** y la app lo explica una vez.
+- **Toda petición va firmada**, siempre. Las versiones de Arka que no firman dejan de funcionar.
+
+**Lo que pierdes:** el botón «Borrar todo» de la notificación, y encender de nuevo la conexión cada cierto tiempo.
+
 # Calculadora 1.0.0
 
 > **No probado en un teléfono real.** Todo lo de esta versión pasó las pruebas automáticas (unidad y pantallas con

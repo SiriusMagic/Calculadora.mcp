@@ -1,5 +1,7 @@
 package com.zirakusa.calculadora.mcp
 
+import com.zirakusa.calculadora.AskNotes
+import com.zirakusa.calculadora.data.Ask
 import android.content.Context
 import com.zirakusa.calculadora.BuildConfig
 import com.zirakusa.calculadora.data.CableStore
@@ -53,7 +55,7 @@ object CalcMcp {
                 .put("serverInfo", JSONObject().put("name", "calculadora").put("title", "Calculadora").put("version", BuildConfig.VERSION_NAME))
                 .put("instructions", "The user's calculator on their phone. calc_evaluate solves any expression exactly; the other calc_* tools " +
                     "take plain numbers, convert, read the history or solve the trade calculators (voltage drop, LED resistor, cable metres by " +
-                    "weight). Errors carry a code (structuredContent.error.code).")
+                    "weight). Erasing the history needs the person's confirmation inside the app (needs_confirmation). Errors carry a code (structuredContent.error.code).")
             "ping" -> JSONObject()
             "tools/list" -> JSONObject().put("tools", JSONArray(CalcTools.all.map {
                 JSONObject().put("name", it.name).put("description", it.description).put("inputSchema", it.schema)
@@ -85,7 +87,7 @@ object CalcMcp {
         private val cables: CableStore = PrefsCableStore(context)
         private fun onScreen(block: () -> Unit) = android.os.Handler(context.mainLooper).post(block)
         override fun history(): List<Entry> = history.read()
-        override fun askToClearHistory() = ClearAsk.post(context)
+        override fun ask(ask: Ask) = AskNotes.propose(context, ask)
         override suspend fun rates(fresh: Boolean): Rates? {
             val saved = rates.cached()
             if (fresh && (saved == null || System.currentTimeMillis() / 1000 - saved.updatedAt > 86_400)) rates.refresh().getOrNull()?.let { return it }

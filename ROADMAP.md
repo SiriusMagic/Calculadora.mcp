@@ -3,7 +3,7 @@
 Lo hecho está en [CHANGELOG.md](CHANGELOG.md). Aquí, lo que falta y lo que no se hará, con el motivo.
 
 ## Pendiente
-- **Probar 1.0.0 en un teléfono real** (mosaico, pantalla de bloqueo, teclado físico, portapapeles, tableta y plegable).
+- **Probar 1.0.1 en un teléfono real** (confirmar el borrado del historial, conexión con Arka tras actualizar, mosaico, pantalla de bloqueo, teclado físico, portapapeles, tableta y plegable).
 - **Memoria (M+, M−, MR).**
 - **Más cifras bajo demanda:** el motor da 34 cifras en + − × ÷ y 15 en funciones; deslizar el resultado para ver más
   cifras sin límite necesitaría aritmética real de precisión arbitraria.

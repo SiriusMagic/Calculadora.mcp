@@ -28,8 +28,8 @@ class McpTest {
         var typed: Pair<String, Boolean>? = null
         override fun history() = history
         var asks = 0
-        var canAsk = true
-        override fun askToClearHistory(): Boolean { if (canAsk) asks++; return canAsk }
+        var answer = com.zirakusa.calculadora.data.Asked.WAITING
+        override fun ask(ask: com.zirakusa.calculadora.data.Ask) = answer.also { if (it == com.zirakusa.calculadora.data.Asked.WAITING) asks++ }
         override suspend fun rates(fresh: Boolean) = Rates("USD", mapOf("EUR" to BigDecimal("0.9"), "MXN" to BigDecimal("18")), 1_763_596_800)
         var draftOnScreen = false
         override fun type(expression: String, equals: Boolean): String? {
@@ -147,10 +147,11 @@ class McpTest {
         data.draftOnScreen = false
         // calc_history_clear only asks on the phone: nothing is erased by the tool itself.
         val asked = ok("calc_history_clear", JSONObject())
-        assertTrue(asked.getBoolean("asked_on_phone")); assertFalse(asked.getBoolean("cleared"))
+        assertTrue(asked.getBoolean("needs_confirmation")); assertFalse(asked.getBoolean("done"))
         assertEquals(1, data.asks); assertEquals(2, data.history.size)
-        data.canAsk = false
-        assertEquals("CANNOT_ASK", code("calc_history_clear", JSONObject()))
+        data.answer = com.zirakusa.calculadora.data.Asked.SILENT; assertEquals("NOTIFICATIONS_OFF", code("calc_history_clear", JSONObject()))
+        data.answer = com.zirakusa.calculadora.data.Asked.TOO_MANY; assertEquals("TOO_MANY", code("calc_history_clear", JSONObject()))
+        data.history = emptyList(); assertFalse(ok("calc_history_clear", JSONObject()).getBoolean("needs_confirmation"))
     }
 
     /** Profesiones › Electricidad › Metros de cable por peso: list, good calls, bad arguments and «not found». */
