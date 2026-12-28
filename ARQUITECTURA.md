@@ -15,7 +15,7 @@ Carpeta = package (`android/app/src/main/java/com/zirakusa/calculadora/`):
 | `familia/` (módulo) | Ajustes compartidos de toda la familia, copiados de Stone: Temas y personalización (`LookPage`, paleta y mezclador), Pantalla inmersiva, Idioma, Conexión IPC con Gateway Hub (`familia/hub`: `HubIpc`, `HubSession`, `HubLog`), Opiniones y sugerencias (con «Agitar para reportar» y captura) y «Sobre Calculadora». **No se edita aquí**: el original vive en Inicio (`laucher-mcp/android/familia`) y se copia con `python3 tools/sync_familia.py`. Sus pruebas corren con `:app:testDebugUnitTest`. |
 | `MainActivity.kt` | Navegación por `Route`: la calculadora abre Divisas, Unidades, Oficios y Ajustes desde su barra; Atrás vuelve a la calculadora (de una herramienta de Oficios, a Oficios). `FamiliaApp(mcp = false)`: esta app no tiene Modo MCP, relay ni OkHttp. La conexión con el Hub se abre desde Ajustes. Idioma en `attachBaseContext`; `FamiliaHost` envuelve la app (inmersiva, agitar para reportar, colores para las páginas compartidas). |
 
-## Quién hace cada cosa (1.0.1)
+## Quién hace cada cosa (1.0.2)
 - **La IA propone, la persona hace.** La herramienta guarda una petición congelada (`data/Requests.kt`) y `AskNotes` avisa sin
   botones ni datos; `AskDesk` la enseña entera y la hace una vez, solo si esos cálculos siguen ahí. La respuesta lleva
   `needs_confirmation: true, done: false`.

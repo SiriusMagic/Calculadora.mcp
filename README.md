@@ -11,7 +11,7 @@ calculadora y consultar su historial**, igual que Stone ofrece su música por MC
 > entorno de compilación). Al desinstalar se pierden el historial, los ajustes (tema, acento, letra, idioma, icono,
 > conexión con el Hub), las tasas y divisas guardadas y los cables y mediciones de «Metros de cable por peso».
 
-## Estado (1.0.1)
+## Estado (1.0.2)
 
 - **Calculadora** con diseño propio (teclas «squircle», operadores en el acento, cinta con el último cálculo),
   **cursor** en la expresión, **copiar/pegar** con toque largo, ⌫ mantenido para borrar todo y **miles agrupados según
@@ -35,7 +35,7 @@ calculadora y consultar su historial**, igual que Stone ofrece su música por MC
   más de 12 horas, y cuando Arka pide una conversión con tasas de más de 24 horas. Sin ubicación, anuncios ni copias en
   la nube.
 
-APK: [`android/Calculadora-1.0.1.apk`](android/Calculadora-1.0.1.apk) (`com.zirakusa.calculadora`, versionCode 21,
+APK: [`android/Calculadora-1.0.2.apk`](android/Calculadora-1.0.2.apk) (`com.zirakusa.calculadora`, versionCode 22,
 guardado con Git LFS). Licencia: [Apache 2.0](LICENSE).
 
 ## Compilar y probar

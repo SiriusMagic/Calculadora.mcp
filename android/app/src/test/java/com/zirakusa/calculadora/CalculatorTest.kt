@@ -34,6 +34,29 @@ class CalculatorTest {
         assertEquals("100000000000000000000", calc("10000000000×10000000000"))
     }
 
+    /** Every digit shown is a true one (checked against 60-digit arithmetic): √, π, e and powers used to be right only for 15. */
+    @Test fun noFalseDigits() {
+        assertEquals("1234567890123456789", calc("√1524157875323883675019051998750190521"))
+        assertEquals("314159265358979323846.264338327950", Calculator.evaluate("π×10^20").setScale(12, java.math.RoundingMode.HALF_EVEN).toPlainString())
+        assertEquals("2.718281692545", calc("1,0000001^10000000"))
+        assertEquals("1.414213562373095048801688724209698", Calculator.evaluate("√2").toPlainString())
+        assertEquals("1E+200", calc("√(10^400)")); assertEquals("8.4499002512E+413", calc("1,1^10000"))
+        assertEquals("2", calc("√2×√2")); assertEquals("0", calc("√0")); assertEquals("0.00001", calc("√(0,0000000001)")); assertEquals("0.1", calc("√0,01"))
+        for (n in listOf("3", "7", "10", "99999", "0.5", "0.00000000000000000003", "123456789012345678901234567890")) {
+            val x = java.math.BigDecimal(n); val r = Calculator.evaluate("√$n")
+            val off = r.multiply(r).subtract(x).abs().divide(x, java.math.MathContext(5))
+            org.junit.Assert.assertTrue("$n $off", off < java.math.BigDecimal("1E-32"))
+        }
+    }
+
+    @Test fun veryBigAndVerySmallPowers() {
+        assertEquals("1", calc("1^999999999")); assertEquals("-1", calc("(−1)^999999999")); assertEquals("0", calc("0^5")); assertEquals("1", calc("0^0"))
+        assertEquals("0", calc("0,5^999999999")); assertEquals("0", calc("10^(−999999999)")); assertEquals("0", calc("2^(−20000)"))
+        assertEquals("TOO_BIG", fails("1,1^999999999")); assertEquals("TOO_BIG", fails("0,5^(−999999999)")); assertEquals("DIVISION_BY_ZERO", fails("0^(−20000)"))
+        assertEquals("TOO_BIG", fails("${"9".repeat(400)}^30")); assertEquals("1", calc("${"9".repeat(400)}^0"))
+        assertEquals("DOMAIN", fails("√(−4)"))
+    }
+
     @Test fun scientificFunctionsInDegrees() {
         assertEquals("1024", calc("2^10"))
         assertEquals("-4", calc("−2^2"))                     // the power first, then the sign

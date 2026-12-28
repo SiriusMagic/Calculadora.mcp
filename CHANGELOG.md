@@ -1,3 +1,17 @@
+# Calculadora 1.0.2: sin cifras falsas en raíces y potencias
+
+> **No probado en un teléfono real.** Pasa las pruebas en el ordenador.
+
+- **√, π, e y las potencias enteras calculan con 34 cifras** (antes, √, π y e con unas 15). Con números muy grandes la app enseñaba
+  cifras inventadas al final: √1524157875323883675019051998750190521 daba 1234567890123460000 y es
+  **1234567890123456789**.
+- **1,0000001^10000000** (interés compuesto con muchos periodos) fallaba desde la décima cifra; ahora todas son correctas.
+- √(10^400) y 1,1^10000 ya dan resultado; antes decían «demasiado grande». Una potencia muy pequeña da 0.
+- **Dicho claramente:** sen, cos, tan, ln, log y las potencias con decimales (2^0,5) siguen con 15 cifras.
+- Sumas, porcentajes, unidades y divisas no cambian. Sin permisos nuevos.
+
+**MCP e intenciones:** ninguna nueva; `calc_evaluate`, `calc_sqrt` y `calc_power` mejoran solas.
+
 # Calculadora 1.0.1: borrar el historial se confirma dentro de la app
 
 > **No probado en un teléfono real.** Pasa las pruebas en el ordenador, con datos inventados y ataques simulados.

@@ -17,8 +17,8 @@ enum class Angle { DEG, RAD;
  * Decimal arithmetic for what the keypad can type: numbers, + − × ÷, %, parentheses, unary minus and, in scientific
  * mode, ^, !, √, sin cos tan and their inverses (asin acos atan, also written sin⁻¹…) in degrees or radians ([Angle]),
  * ln, log, π and e (eˣ and 10ˣ are e^ and 10^). A small recursive-descent parser: nothing is ever executed as code, and
- * the input size and depth are capped. + − × ÷ and integer powers are exact; functions use doubles, rounded to 15
- * significant digits (so sin(180°) and sin(π) are 0, not 1.2E-16). Degrees are reduced modulo 360 exactly first.
+ * the input size and depth are capped. + − × ÷, √, π, e and integer powers keep 34 significant digits; the other
+ * functions use doubles, rounded to 15 (so sin(180°) and sin(π) are 0, not 1.2E-16). Degrees are reduced modulo 360 exactly first.
  *
  * Grammar (^ binds tighter than × ÷, which bind tighter than + −):
  *   expr   := term (('+' | '-') term)*
@@ -118,12 +118,12 @@ object Calculator {
 
         private fun primary(depth: Int): BigDecimal {
             if (done) throw CalcError("INCOMPLETE", "Falta un número al final.")
-            if (peek() == 'π') { pos++; return BigDecimal(Math.PI, CONTEXT) }
+            if (peek() == 'π') { pos++; return PI }
             FUNCTIONS.firstOrNull { text.startsWith(it, pos) }?.let { name ->
                 pos += name.length
                 return function(name, primary(depth + 1), angle)
             }
-            if (peek() == 'e') { pos++; return BigDecimal(Math.E, CONTEXT) }
+            if (peek() == 'e') { pos++; return E }
             if (peek() == '(') {
                 pos++
                 val value = expr(depth + 1)
@@ -151,17 +151,32 @@ object Calculator {
         private fun peek() = text[pos]
     }
 
-    /** Integer exponents up to 9 999 are exact; others (roots, fractions) go through doubles. */
+    /** Integer exponents up to 999 999 999 keep 34 digits; others (roots, fractions) go through doubles. */
     private fun power(base: BigDecimal, exponent: BigDecimal): BigDecimal {
         val whole = runCatching { exponent.intValueExact() }.getOrNull()
-        if (whole != null && kotlin.math.abs(whole) <= 9_999) {
+        if (whole != null && kotlin.math.abs(whole) <= 999_999_999) {
             if (whole < 0 && base.signum() == 0) throw CalcError("DIVISION_BY_ZERO", "No se puede dividir entre cero.")
-            val digits = base.abs().precision() - base.abs().scale()
-            if (digits.toLong() * kotlin.math.abs(whole) > 10_000) throw CalcError("TOO_BIG", "El resultado es demasiado grande.")
+            if (whole == 0 || base.signum() == 0) return if (whole == 0) BigDecimal.ONE else BigDecimal.ZERO
+            val size = magnitude(base) * whole // the result has about this many digits (negative: zeros after the point)
+            if (size > 10_000) throw CalcError("TOO_BIG", "El resultado es demasiado grande.")
+            if (size < -100_000) return BigDecimal.ZERO
             return if (whole >= 0) base.pow(whole, CONTEXT) else BigDecimal.ONE.divide(base.pow(-whole, CONTEXT), CONTEXT)
         }
         if (base.signum() < 0) throw CalcError("DOMAIN", "Una potencia no entera de un número negativo no es real.")
         return fromDouble(Math.pow(base.toDouble(), exponent.toDouble()))
+    }
+
+    /** The decimal logarithm of |[x]|, roughly, whatever its size (a double can't hold every number typed). */
+    private fun magnitude(x: BigDecimal): Double = x.abs().round(MathContext(17)).let { kotlin.math.log10(it.unscaledValue().toDouble()) - it.scale() }
+
+    /** The square root with 34 digits: Newton's method from the double's 16, which each round doubles. */
+    private fun root(x: BigDecimal): BigDecimal {
+        val half = Math.floorDiv(x.precision() - x.scale(), 2)
+        val near = x.movePointLeft(2 * half) // between 0.1 and 100, so any size fits in a double
+        val work = MathContext(40, RoundingMode.HALF_EVEN)
+        var r = BigDecimal(Math.sqrt(near.toDouble()))
+        repeat(3) { r = r.add(near.divide(r, work), work).divide(BigDecimal(2), work) }
+        return r.movePointRight(half).round(CONTEXT)
     }
 
     private fun factorial(n: BigDecimal): BigDecimal {
@@ -174,6 +189,7 @@ object Calculator {
     }
 
     private fun function(name: String, x: BigDecimal, angle: Angle): BigDecimal {
+        if (name == "√" && x.signum() > 0) return root(x)
         val d = x.toDouble()
         if (name in setOf("sin", "cos", "tan")) {
             // Degrees: reduced modulo 360 exactly, so sin(360000030) is still 0.5.
@@ -201,6 +217,8 @@ object Calculator {
         })
     }
 
+    private val PI = BigDecimal("3.141592653589793238462643383279503")
+    private val E = BigDecimal("2.718281828459045235360287471352662")
     private val FULL_TURN = BigDecimal(360)
 
     /** 15 significant digits; with [dust] (sin, cos, tan) values below 1E-14 are zero, so sin(180°) and sin(π) are 0. */
